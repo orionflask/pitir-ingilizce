@@ -68,9 +68,21 @@ const Store = (() => {
   const topicDone = tid => TOPICS[tid].games.every(g => gameDone(tid, g));
   const themeOf = tid => THEMES.find(t => t.topics.includes(tid));
   // Kilitliyse önce bitirilmesi gereken şeyin adını, açıksa null döndürür
+  // Tema: bir önceki temanın tüm konuları ve Konuşalım'ı bitince açılır
+  function themeLock(th) {
+    if (!stepped()) return null;
+    const i = THEMES.indexOf(th);
+    for (let k = 0; k < i; k++) {
+      const p = THEMES[k];
+      if (!p.topics.every(topicDone) || !stars('talk:' + p.id)) return `Tema ${p.no}${['', "'i", "'yi", "'ü", "'ü", "'i", "'yı"][p.no] || "'i"}`; // Tema 1'i, Tema 2'yi…
+    }
+    return null;
+  }
   function topicLock(tid) {
     if (!stepped()) return null;
-    const ts = themeOf(tid).topics, i = ts.indexOf(tid);
+    const th = themeOf(tid), tl = themeLock(th);
+    if (tl) return tl;
+    const ts = th.topics, i = ts.indexOf(tid);
     for (let k = 0; k < i; k++) if (!topicDone(ts[k])) return `“${TOPICS[ts[k]].title}” konusunu`;
     return null;
   }
@@ -85,6 +97,8 @@ const Store = (() => {
   // Konuşalım: temanın tüm konuları bitince; Nasıl gidiyor?: Konuşalım da bitince
   function talkLock(th) {
     if (!stepped()) return null;
+    const tl = themeLock(th);
+    if (tl) return tl;
     const t = th.topics.find(id => !topicDone(id));
     return t ? `“${TOPICS[t].title}” konusunu` : null;
   }
@@ -97,5 +111,5 @@ const Store = (() => {
   }
 
   return { get, set, stars, saveStars, totalStars, topicStars, themeStars, markWord, selfRate, setSelfRate, settings, setSetting, reset, today,
-    topicLock, gameLock, talkLock, selfLock };
+    themeLock, topicLock, gameLock, talkLock, selfLock };
 })();

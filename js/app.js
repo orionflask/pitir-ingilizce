@@ -62,9 +62,9 @@ const App = (() => {
       </section>
       <section class="theme-list">
         ${THEMES.map(t => {
-          const s = Store.themeStars(t);
-          return `<a class="theme-card" href="#/tema/${t.id}" style="--c:${t.color}">
-            <span class="theme-pic">${t.pic}</span>
+          const s = Store.themeStars(t), lock = Store.themeLock(t);
+          return `<a class="theme-card ${lockCls(lock)}" href="#/tema/${t.id}" style="--c:${t.color}" ${lockAttr(lock)}>
+            <span class="theme-pic">${lock ? '🔒' : t.pic}</span>
             <span class="theme-txt"><small>Tema ${t.no}</small><b>${t.title}</b><i>${t.en}</i></span>
             <span class="theme-prog"><span class="bar"><span style="width:${Math.round(100 * s.got / s.max)}%"></span></span>⭐ ${s.got} / ${s.max}</span>
           </a>`;
@@ -101,6 +101,7 @@ const App = (() => {
   screens.theme = (el, [id]) => {
     const t = THEMES.find(x => x.id === id);
     if (!t) return go('#/');
+    if (locked(Store.themeLock(t), '#/')) return;
     const talkStars = Store.stars('talk:' + t.id), talkLock = Store.talkLock(t), selfLock = Store.selfLock(t);
     el.innerHTML = `
       <h1 class="page-title" style="--c:${t.color}"><span>${t.pic}</span> Tema ${t.no}: ${t.title} <small>${t.en}</small></h1>
