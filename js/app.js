@@ -284,7 +284,9 @@ const App = (() => {
     render();
   }
 
+  let needReload = false;
   function render() {
+    if (needReload) { needReload = false; return location.reload(); }
     shown = location.hash;
     if (cleanup) { try { cleanup(); } catch (e) { /* */ } cleanup = null; }
     Speech.stop();
@@ -315,10 +317,16 @@ const App = (() => {
     document.getElementById('homeBtn').onclick = () => go('#/');
     // Başlangıç: ana sayfa değilse altına ana sayfa kaydı koy (geri tuşu üst sayfaya gitsin)
     if (isHome(location.hash)) history.replaceState({ app: 'base' }, '', location.hash || '#/');
-    else { const h = location.hash; history.replaceState({ app: 'base' }, '', '#/'); history.pushState({ app: 'top' }, '', h); }
+    else if (!(history.state && history.state.app === 'top')) { const h = location.hash; history.replaceState({ app: 'base' }, '', '#/'); history.pushState({ app: 'top' }, '', h); }
     render();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+      // Yeni sürüm yayınlanınca telefonda eskisi kalmasın: sw.js'i hep ağdan kontrol et,
+      // uygulama öne geldikçe güncelleme ara; yeni sürüm devreye girince bir sonraki sayfa geçişinde yenile.
+      const hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+      }).catch(() => {});
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) needReload = true; });
     }
   }
 
