@@ -247,9 +247,45 @@ const App = (() => {
   // ---------------- Yönlendirme ----------------
   const ROUTES = { '': 'home', tema: 'theme', konu: 'topic', oyun: 'game', konus: 'talk', nasil: 'self', album: 'album', ebeveyn: 'parent' };
 
-  function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+  const partsOf = hash => (hash || '').replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  const isHome = hash => (ROUTES[partsOf(hash)[0]] || 'home') === 'home';
+  // Bir sayfanın "üst" sayfası: uygulamadaki geri oku ve telefonun geri tuşu buraya gider
+  function parentOf(hash) {
+    const parts = partsOf(hash), name = ROUTES[parts[0]] || 'home';
+    if (name === 'topic') { const th = THEMES.find(t => t.topics.includes(parts[1])); return th ? '#/tema/' + th.id : '#/'; }
+    if (name === 'game') return '#/konu/' + parts[1];
+    if (name === 'talk' || name === 'self') return '#/tema/' + parts[1];
+    return '#/';
+  }
+
+  // Tarayıcı geçmişi hep en çok iki kayıt tutar: altta ana sayfa ("base"), üstte o anki sayfa ("top").
+  // Telefonun geri tuşu "top"u siler → popstate'te üst sayfaya geçip "top"u yeniden koyarız.
+  // Ana sayfadayken geri tuşu uygulamadan çıkar.
+  let shown = location.hash, goingHome = false;
+  function go(hash) {
+    if (location.hash === hash || (isHome(hash) && isHome(location.hash))) return render();
+    const top = history.state && history.state.app === 'top';
+    if (isHome(hash)) { // alttaki "base" kayda dön
+      if (top) { goingHome = true; history.back(); } else { history.replaceState({ app: 'base' }, '', '#/'); render(); }
+      return;
+    }
+    if (top) history.replaceState({ app: 'top' }, '', hash);
+    else { history.replaceState({ app: 'base' }, '', '#/'); history.pushState({ app: 'top' }, '', hash); }
+    render();
+  }
+  function onPop() {
+    const top = history.state && history.state.app === 'top';
+    // Telefonun geri tuşu: "top" silindi → ana sayfa yerine üst sayfaya git
+    if (!top && !goingHome && !isHome(shown)) {
+      const up = parentOf(shown);
+      if (!isHome(up)) history.pushState({ app: 'top' }, '', up);
+    }
+    goingHome = false;
+    render();
+  }
 
   function render() {
+    shown = location.hash;
     if (cleanup) { try { cleanup(); } catch (e) { /* */ } cleanup = null; }
     Speech.stop();
     const parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
@@ -259,22 +295,27 @@ const App = (() => {
     el.scrollTop = 0; window.scrollTo(0, 0);
     document.getElementById('homeBtn').hidden = name === 'home';
     const back = document.getElementById('backBtn');
-    const backTo = { theme: '#/', topic: null, game: null, talk: null, self: null, album: '#/', parent: '#/' }[name];
     back.hidden = name === 'home';
-    back.onclick = () => {
-      if (name === 'topic') { const th = THEMES.find(t => t.topics.includes(parts[1])); return go('#/tema/' + (th ? th.id : '')); }
-      if (name === 'game') return go('#/konu/' + parts[1]);
-      if (name === 'talk' || name === 'self') return go('#/tema/' + parts[1]);
-      go(backTo || '#/');
-    };
+    back.onclick = () => go(parentOf(location.hash));
     const r = screens[name](el, parts.slice(1));
     if (typeof r === 'function') cleanup = r;
     updateTop();
   }
 
   function init() {
-    window.addEventListener('hashchange', render);
+    // Uygulama içi bağlantılar geçmişe yeni kayıt eklemesin: go() ile git
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      go(a.getAttribute('href'));
+    });
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('hashchange', () => { if (location.hash !== shown) render(); });
     document.getElementById('homeBtn').onclick = () => go('#/');
+    // Başlangıç: ana sayfa değilse altına ana sayfa kaydı koy (geri tuşu üst sayfaya gitsin)
+    if (isHome(location.hash)) history.replaceState({ app: 'base' }, '', location.hash || '#/');
+    else { const h = location.hash; history.replaceState({ app: 'base' }, '', '#/'); history.pushState({ app: 'top' }, '', h); }
     render();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
