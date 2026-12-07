@@ -272,6 +272,8 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 .msg small { color: var(--soft); font-size: 16px; }
 .q-pic { font-size: 54px; height: 64px; display: flex; align-items: center; }
 .q-pic .pic-svg { width: 64px; }
+.q-pic:has(.pic-img) { height: auto; }
+.q-pic .pic-img { width: min(160px, 42vw); height: auto; aspect-ratio: 1; }
 .mini-say { font-size: 22px; padding: 4px 8px; border-radius: 12px; background: #f3f0e8; align-self: flex-start; }
 .answers { display: grid; gap: 10px; margin-top: 14px; }
 .answer { display: flex; gap: 8px; align-items: center; }

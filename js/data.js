@@ -184,7 +184,7 @@ const TOPICS = {
 // `a` doğru cevap; `wrong` çeldiriciler (yoksa diğer soruların cevaplarından seçilir).
 const TALKS = {
   t1: [
-    { q: 'Hello! My name is Pıtır. What\'s your name?', qSay: 'Hello! My name is Pitir. What\'s your name?', tr: 'Merhaba! Benim adım Pıtır. Senin adın ne?', pic: '🦉', a: 'My name is {name}.', aTr: 'Benim adım {name}.' },
+    { q: 'Hello! My name is Pıtır. What\'s your name?', qSay: 'Hello! My name is Pitir. What\'s your name?', tr: 'Merhaba! Benim adım Pıtır. Senin adın ne?', pic: 'img:pitir', a: 'My name is {name}.', aTr: 'Benim adım {name}.' },
     { q: 'Nice to meet you.', tr: 'Tanıştığıma memnun oldum.', pic: 'img:nice_to_meet', a: 'Nice to meet you, too.', aTr: 'Ben de memnun oldum.' },
     { q: 'How are you?', tr: 'Nasılsın?', pic: 'img:how_are_you', a: "I'm fine, thank you.", aTr: 'İyiyim, teşekkür ederim.' },
     { q: 'What is this?', tr: 'Bu ne?', pic: 'img:library', a: "It's a library.", aTr: 'Bu bir kütüphane.' },
@@ -198,9 +198,9 @@ const TALKS = {
   t2: [
     { q: 'Good morning!', tr: 'Günaydın!', pic: 'img:good_morning', a: 'Good morning!', aTr: 'Günaydın!' },
     { q: 'What colour is the apple?', qSay: 'What color is the apple?', tr: 'Elma ne renk?', pic: 'img:apple', a: "It's red.", aTr: 'Kırmızı.', wrong: ["It's blue.", "It's green."] },
-    { q: 'What colour is the frog?', qSay: 'What color is the frog?', tr: 'Kurbağa ne renk?', pic: '🐸', a: "It's green.", aTr: 'Yeşil.', wrong: ["It's pink.", "It's red."] },
-    { q: 'How many pencils?', tr: 'Kaç tane kalem?', pic: '✏️✏️✏️', a: 'Three pencils.', aTr: 'Üç kalem.', wrong: ['Five pencils.', 'Ten pencils.'] },
-    { q: 'How many books?', tr: 'Kaç tane kitap?', pic: '📕📕📕📕📕', a: 'Five books.', aTr: 'Beş kitap.', wrong: ['Two books.', 'Four books.'] },
+    { q: 'What colour is the frog?', qSay: 'What color is the frog?', tr: 'Kurbağa ne renk?', pic: 'img:frog', a: "It's green.", aTr: 'Yeşil.', wrong: ["It's pink.", "It's red."] },
+    { q: 'How many pencils?', tr: 'Kaç tane kalem?', pic: 'img:three_pencils', a: 'Three pencils.', aTr: 'Üç kalem.', wrong: ['Five pencils.', 'Ten pencils.'] },
+    { q: 'How many books?', tr: 'Kaç tane kitap?', pic: 'img:five_books', a: 'Five books.', aTr: 'Beş kitap.', wrong: ['Two books.', 'Four books.'] },
     { q: 'What is this?', tr: 'Bu ne?', pic: 'img:chair', a: "It's a chair.", aTr: 'Bu bir sandalye.', wrong: ["It's a door.", "It's a clock."] },
     { q: 'Is it a clock?', tr: 'Bu bir saat mi?', pic: 'img:clock', a: 'Yes, it is.', aTr: 'Evet, öyle.', wrong: ["No, it isn't."] },
     { q: 'Is it a book?', tr: 'Bu bir kitap mı?', pic: 'img:scissors', a: "No, it isn't.", aTr: 'Hayır, değil.', wrong: ['Yes, it is.'] },
