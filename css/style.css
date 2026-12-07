@@ -88,7 +88,7 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 .pic-count.tens .ten img { width: .4em; height: .4em; }
 .choice:has(.tens) { padding: 6px; }
 .mem-front:has(.tens) { font-size: clamp(24px, 6.2vw, 46px); padding: 2px; }
-.card-pic:has(.pic-count) { width: min(320px, 76vw); height: auto; font-size: 110px; }
+.card-pic:has(.pic-count) { width: 100%; max-width: 320px; height: auto; font-size: min(110px, 22vw); }
 .read-pic:has(.pic-count) { font-size: 100px; width: min(300px, 80vw); height: auto; }
 .pic-letter { font-weight: 900; color: #7e57c2; font-size: .9em; text-shadow: 0 .05em 0 #4527a0; }
 .pic-day {
@@ -233,7 +233,11 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 .choice:active { transform: scale(.95); }
 .choice.right { border-color: var(--ok); background: #e8f5e9; animation: pop .4s; }
 .choice.wrong { border-color: var(--bad); background: #ffebee; opacity: .55; }
-.choice-label { position: absolute; bottom: 8px; left: 0; right: 0; font-size: 18px; font-weight: 800; color: var(--ok); }
+.choice-label { font-size: 18px; font-weight: 800; color: var(--ok); line-height: 1.1; flex: none; }
+/* Doğru seçilince: resim biraz küçülür, yazı altına gelir (çakışmaz) */
+.choice.right { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.choice.right > :first-child { zoom: .72; flex: none; max-height: 100%; }
+.choice.right > .pic-img { height: 100%; width: auto; max-width: 100%; }
 @keyframes pop { 50% { transform: scale(1.1); } }
 
 /* Oku ve Bul, Harfi Bul */

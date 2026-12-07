@@ -264,10 +264,10 @@ const Games = (() => {
 
   // ---------- Konuşalım ----------
   function talk(el, theme, done) {
-    const name = Store.settings().name || 'Can';
+    const name = Store.settings().name || 'Tom';
     const fill = s => s.replace(/\{name\}/g, name);
     const all = TALKS[theme.id];
-    const rounds = shuffle(all).slice(0, 6);
+    const rounds = shuffle(all).slice(0, 8);
     const body = header(el, '💬 Konuşalım', rounds.length);
     body.innerHTML = '<div class="chat"></div><div class="answers"></div>';
     const chat = body.querySelector('.chat'), answers = body.querySelector('.answers');
