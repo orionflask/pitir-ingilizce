@@ -72,6 +72,7 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 /* ---------- Resimler ---------- */
 .pic-emoji { font-size: 1em; line-height: 1; letter-spacing: -.05em; white-space: nowrap; }
 .pic-svg { width: 100%; height: 100%; display: block; }
+.pic-img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 14px; }
 .pic-num {
   font-weight: 900; font-size: 1em; line-height: 1;
   color: hsl(var(--h), 70%, 50%); text-shadow: 0 .06em 0 hsl(var(--h), 70%, 35%);
@@ -84,6 +85,14 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 .pic-day-top { width: 100%; height: .22em; border-bottom: .03em solid #37474f; }
 .pic-day-n { font-weight: 900; font-size: .55em; line-height: 1.1; }
 .pic-day-tr { font-size: .2em; font-weight: 800; color: var(--soft); }
+.pic-week { display: inline-flex; flex-direction: column; align-items: center; gap: .12em; max-width: 100%; }
+.wd-name {
+  font-size: .26em; font-weight: 900; color: #fff; background: var(--dc); border-radius: .5em; padding: .35em .6em;
+  box-shadow: 0 .12em 0 rgba(0,0,0,.18); text-shadow: 0 1px 0 rgba(0,0,0,.3); white-space: nowrap;
+}
+.wd-strip { display: flex; gap: .04em; }
+.wd-strip i { width: .13em; height: .13em; border-radius: 50%; background: #e0d6c2; }
+.wd-strip i.on { background: var(--dc); transform: scale(1.5); box-shadow: 0 0 0 .02em #37474f; }
 .pic-pair { display: inline-flex; align-items: center; gap: .05em; font-size: .72em; }
 .pic-emoji.multi { font-size: .62em; }
 .pic-emoji.multi3 { font-size: .45em; }
@@ -180,6 +189,9 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 .card-big.tap { transform: scale(.97); }
 @keyframes flipIn { from { transform: rotateY(70deg) scale(.9); opacity: .3; } }
 .card-pic { font-size: 130px; width: 180px; height: 170px; display: grid; place-items: center; }
+.card-pic:has(.pic-img) { width: min(280px, 70vw); height: min(280px, 70vw); }
+.read-pic:has(.pic-img) { padding: 6px; }
+.choice:has(.pic-img) { padding: 6px; }
 .card-en { font-size: clamp(34px, 7vw, 58px); font-weight: 900; color: #1565c0; text-align: center; line-height: 1.1; }
 .card-en.phrase { font-size: clamp(28px, 5.5vw, 44px); }
 .card-tr { font-size: 22px; color: var(--soft); font-weight: 700; }
@@ -191,8 +203,9 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 /* Dinle ve Bul */
 .ask { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 18px; font-size: 21px; font-weight: 700; flex-wrap: wrap; }
 .speak-btn { background: #fff59d; border-color: #fbc02d; box-shadow: 0 5px 0 #f9a825; animation: pulse 1.6s infinite; }
-.choices { display: grid; gap: 14px; grid-template-columns: repeat(2, 1fr); max-width: 640px; margin: 0 auto; }
-.choices.n3 { grid-template-columns: repeat(3, 1fr); }
+.choices { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; margin: 0 auto; }
+.choices.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choice:has(.pic-week), .mem-front:has(.pic-week) { font-size: clamp(56px, 13vw, 96px); }
 .choice {
   position: relative; aspect-ratio: 1; background: #fff; border-radius: 26px; box-shadow: var(--shadow); border: 4px solid var(--line);
   font-size: clamp(56px, 12vw, 96px); display: grid; place-items: center; padding: 14px; transition: transform .12s;
@@ -240,6 +253,7 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 .mem-back { background: linear-gradient(135deg, #81d4fa, #4fc3f7); font-size: 40px; }
 .mem-front { background: #fff; transform: rotateY(180deg); font-size: clamp(36px, 9vw, 64px); padding: 8px; }
 .mem-front .pic-svg { width: 80%; height: 80%; }
+.mem-front:has(.pic-img) { padding: 3px; }
 .mem.open { transform: rotateY(180deg); }
 .mem.match .mem-front { border-color: var(--ok); background: #e8f5e9; }
 .mem-word { font-size: clamp(15px, 3.4vw, 22px); font-weight: 900; color: #1565c0; word-break: break-word; line-height: 1.1; }
@@ -349,7 +363,7 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
   .nav { width: 44px; height: 44px; }
   .card-big { min-height: 300px; }
   .card-pic { font-size: 100px; width: 140px; height: 140px; }
-  .choices, .choices.n3 { grid-template-columns: repeat(2, 1fr); }
+  .choices, .choices.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .read-pic { width: 170px; height: 170px; font-size: 96px; }
   .memory { gap: 7px; }
   .msg b { font-size: 20px; }

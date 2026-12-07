@@ -44,6 +44,7 @@ const Pics = (() => {
 
   const DAY_COLORS = ['#ef5350', '#ffa726', '#ffee58', '#66bb6a', '#42a5f5', '#7e57c2', '#ec407a'];
   const DAY_TR = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  const DAY_FULL = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 
   function svg(name) {
     return `<svg viewBox="0 0 100 100" class="pic-svg" aria-hidden="true">${SVG[name] || ''}</svg>`;
@@ -53,7 +54,8 @@ const Pics = (() => {
   function html(pic, pic2) {
     if (!pic) return '';
     let out;
-    if (pic.startsWith('svg:')) out = svg(pic.slice(4));
+    if (pic.startsWith('img:')) out = `<img class="pic-img" src="img/${pic.slice(4)}.webp" alt="" draggable="false">`;
+    else if (pic.startsWith('svg:')) out = svg(pic.slice(4));
     else if (pic.startsWith('color:')) {
       const c = pic.slice(6);
       out = `<svg viewBox="0 0 100 100" class="pic-svg" aria-hidden="true">
@@ -63,8 +65,10 @@ const Pics = (() => {
       const n = pic.slice(4);
       out = `<span class="pic-num" style="--h:${(n * 37) % 360}">${n}</span>`;
     } else if (pic.startsWith('day:')) {
+      // Hafta şeridi: yedi gün yan yana, istenen gün büyük ve renkli
       const d = +pic.slice(4) - 1;
-      out = `<span class="pic-day"><span class="pic-day-top" style="background:${DAY_COLORS[d]}"></span><span class="pic-day-n">${d + 1}</span><span class="pic-day-tr">${DAY_TR[d]}</span></span>`;
+      out = `<span class="pic-week"><span class="wd-name" style="--dc:${DAY_COLORS[d]}">${DAY_FULL[d]}</span>
+        <span class="wd-strip">${DAY_TR.map((t, i) => `<i class="${i === d ? 'on' : ''}" style="--dc:${DAY_COLORS[i]}"></i>`).join('')}</span></span>`;
     } else if (pic.startsWith('letter:')) {
       out = `<span class="pic-letter">${pic.slice(7)}</span>`;
     } else {
