@@ -77,6 +77,14 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
   font-weight: 900; font-size: 1em; line-height: 1;
   color: hsl(var(--h), 70%, 50%); text-shadow: 0 .06em 0 hsl(var(--h), 70%, 35%);
 }
+.pic-count { display: flex; flex-direction: column; align-items: center; gap: .06em; width: 100%; }
+.pic-count .pic-num { font-size: .55em; }
+.cnt-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: 100%; }
+.cnt-grid img { width: calc(20% - 4px); height: auto; aspect-ratio: 1; object-fit: contain; display: block; }
+.pic-count.tens .cnt-grid { gap: 6px 2px; }
+.pic-count.tens .cnt-grid img { width: calc(10% - 2px); }
+.card-pic:has(.pic-count) { width: min(320px, 76vw); height: auto; font-size: 110px; }
+.read-pic:has(.pic-count) { font-size: 100px; width: min(300px, 80vw); height: auto; }
 .pic-letter { font-weight: 900; color: #7e57c2; font-size: .9em; text-shadow: 0 .05em 0 #4527a0; }
 .pic-day {
   display: inline-flex; flex-direction: column; align-items: center; width: 1.1em; height: 1.2em;

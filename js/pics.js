@@ -44,6 +44,7 @@ const Pics = (() => {
 
   const DAY_COLORS = ['#ef5350', '#ffa726', '#ffee58', '#66bb6a', '#42a5f5', '#7e57c2', '#ec407a'];
   const DAY_TR = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  const COUNT_OBJ = ['apple', 'duck', 'ball', 'cat', 'car', 'frog', 'bear', 'book', 'cap', 'crayon'];
   const DAY_FULL = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 
   function svg(name) {
@@ -64,6 +65,12 @@ const Pics = (() => {
     } else if (pic.startsWith('num:')) {
       const n = pic.slice(4);
       out = `<span class="pic-num" style="--h:${(n * 37) % 360}">${n}</span>`;
+    } else if (pic.startsWith('count:')) {
+      // Sayı + o kadar resimli nesne (10'dan büyükse onluk sıralar)
+      const n = +pic.slice(6), obj = COUNT_OBJ[(n - 1) % COUNT_OBJ.length];
+      const one = `<img src="img/${obj}.webp" alt="" draggable="false">`;
+      out = `<span class="pic-count${n > 10 ? ' tens' : ''}"><span class="pic-num" style="--h:${(n * 37) % 360}">${n}</span>
+        <span class="cnt-grid">${one.repeat(n)}</span></span>`;
     } else if (pic.startsWith('day:')) {
       // Hafta şeridi: yedi gün yan yana, istenen gün büyük ve renkli
       const d = +pic.slice(4) - 1;

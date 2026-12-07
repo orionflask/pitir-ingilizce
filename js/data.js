@@ -1,5 +1,5 @@
 // Kitaptan alınan içerik (2. sınıf İngilizce, Tema 1–2). Ayrıntı: kitap-icerik.md
-// Resim alanı `pic`: emoji metni, 'svg:ad' (pics.js), 'color:#hex', 'num:N', 'day:N', 'letter:X'
+// Resim alanı `pic`: emoji metni, 'svg:ad' (pics.js), 'color:#hex', 'img:ad', 'num:N' (konu simgesi), 'count:N' (sayı + nesneler), 'day:N', 'letter:X'
 const THEMES = [
   {
     id: 't1', no: 1, title: 'Okul Hayatı', en: 'School Life', pic: '🏫', color: '#4fc3f7',
@@ -120,29 +120,29 @@ const TOPICS = {
     title: 'Renkler', en: 'Colours', pic: '🎨',
     games: ['learn', 'listen', 'memory', 'read'],
     items: [
-      { en: 'red', tr: 'kırmızı', pic: 'color:#e53935' },
-      { en: 'blue', tr: 'mavi', pic: 'color:#1e88e5' },
-      { en: 'yellow', tr: 'sarı', pic: 'color:#fdd835' },
-      { en: 'green', tr: 'yeşil', pic: 'color:#43a047' },
-      { en: 'orange', tr: 'turuncu', pic: 'color:#fb8c00' },
-      { en: 'purple', tr: 'mor', pic: 'color:#8e24aa' },
-      { en: 'pink', tr: 'pembe', pic: 'color:#f48fb1' },
-      { en: 'brown', tr: 'kahverengi', pic: 'color:#795548' },
-      { en: 'black', tr: 'siyah', pic: 'color:#212121' },
-      { en: 'white', tr: 'beyaz', pic: 'color:#ffffff' },
+      { en: 'red', tr: 'kırmızı', pic: 'img:colour_red' },
+      { en: 'blue', tr: 'mavi', pic: 'img:colour_blue' },
+      { en: 'yellow', tr: 'sarı', pic: 'img:colour_yellow' },
+      { en: 'green', tr: 'yeşil', pic: 'img:colour_green' },
+      { en: 'orange', tr: 'turuncu', pic: 'img:colour_orange' },
+      { en: 'purple', tr: 'mor', pic: 'img:colour_purple' },
+      { en: 'pink', tr: 'pembe', pic: 'img:colour_pink' },
+      { en: 'brown', tr: 'kahverengi', pic: 'img:colour_brown' },
+      { en: 'black', tr: 'siyah', pic: 'img:colour_black' },
+      { en: 'white', tr: 'beyaz', pic: 'img:colour_white' },
     ],
   },
   num1: {
     title: 'Sayılar 1–10', en: 'Numbers 1–10', pic: 'num:5',
     games: ['learn', 'listen', 'memory', 'read'],
     items: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
-      .map((en, i) => ({ en, tr: String(i + 1), pic: 'num:' + (i + 1) })),
+      .map((en, i) => ({ en, tr: String(i + 1), pic: 'count:' + (i + 1) })),
   },
   num2: {
     title: 'Sayılar 11–20', en: 'Numbers 11–20', pic: 'num:15',
     games: ['learn', 'listen', 'memory', 'read'],
     items: ['eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
-      .map((en, i) => ({ en, tr: String(i + 11), pic: 'num:' + (i + 11) })),
+      .map((en, i) => ({ en, tr: String(i + 11), pic: 'count:' + (i + 11) })),
   },
   commands: {
     title: 'Öğretmen Diyor Ki', en: 'Classroom Instructions', pic: '🙋', phrases: true,
