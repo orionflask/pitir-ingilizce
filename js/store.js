@@ -58,12 +58,44 @@ const Store = (() => {
   const selfRate = id => (get('self', {})[id] || {}).v || 0;
   function setSelfRate(id, v) { const all = get('self', {}); all[id] = { v, d: today() }; set('self', all); }
 
-  const settings = () => Object.assign({ name: '', rate: 0.8, sfx: true, showTr: true, voice: '' }, get('settings', {}));
+  const settings = () => Object.assign({ name: '', rate: 0.8, sfx: true, showTr: true, voice: '', stepped: true }, get('settings', {}));
   const setSetting = (k, v) => { const s = settings(); s[k] = v; set('settings', s); };
+
+  // ---- Aşamalı ilerleme: bir şey bitmeden sonrakine geçilmez (ebeveyn ayarından kapatılabilir) ----
+  // Oyun "bitti" = en az 1 yıldız; konu bitti = tüm oyunları bitti.
+  const stepped = () => settings().stepped !== false;
+  const gameDone = (tid, g) => stars(tid + ':' + g) > 0;
+  const topicDone = tid => TOPICS[tid].games.every(g => gameDone(tid, g));
+  const themeOf = tid => THEMES.find(t => t.topics.includes(tid));
+  // Kilitliyse önce bitirilmesi gereken şeyin adını, açıksa null döndürür
+  function topicLock(tid) {
+    if (!stepped()) return null;
+    const ts = themeOf(tid).topics, i = ts.indexOf(tid);
+    for (let k = 0; k < i; k++) if (!topicDone(ts[k])) return `“${TOPICS[ts[k]].title}” konusunu`;
+    return null;
+  }
+  function gameLock(tid, g) {
+    const t = topicLock(tid);
+    if (t) return t;
+    if (!stepped()) return null;
+    const gs = TOPICS[tid].games, i = gs.indexOf(g);
+    for (let k = 0; k < i; k++) if (!gameDone(tid, gs[k])) return `“${GAMES[gs[k]].title}” oyununu`;
+    return null;
+  }
+  // Konuşalım: temanın tüm konuları bitince; Nasıl gidiyor?: Konuşalım da bitince
+  function talkLock(th) {
+    if (!stepped()) return null;
+    const t = th.topics.find(id => !topicDone(id));
+    return t ? `“${TOPICS[t].title}” konusunu` : null;
+  }
+  function selfLock(th) {
+    return talkLock(th) || (stepped() && !stars('talk:' + th.id) ? '“Konuşalım”ı' : null);
+  }
 
   function reset() {
     ['stars', 'words', 'activity', 'stickersSeen', 'self'].forEach(k => localStorage.removeItem(P + k));
   }
 
-  return { get, set, stars, saveStars, totalStars, topicStars, themeStars, markWord, selfRate, setSelfRate, settings, setSetting, reset, today };
+  return { get, set, stars, saveStars, totalStars, topicStars, themeStars, markWord, selfRate, setSelfRate, settings, setSetting, reset, today,
+    topicLock, gameLock, talkLock, selfLock };
 })();

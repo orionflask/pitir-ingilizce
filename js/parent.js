@@ -68,6 +68,7 @@ const Parent = (() => {
           </select></label>
         <label class="row">Türkçe anlamları göster <input type="checkbox" id="setTr" ${s.showTr ? 'checked' : ''}></label>
         <label class="row">Oyun sesleri <input type="checkbox" id="setSfx" ${s.sfx ? 'checked' : ''}></label>
+        <label class="row">Aşamalı ilerleme (bir konu/oyun bitmeden sonraki açılmaz) <input type="checkbox" id="setStep" ${s.stepped ? 'checked' : ''}></label>
         ${voices.length ? `<label class="row">İngilizce ses
           <select id="setVoice"><option value="">Otomatik (${App.esc((Speech.pick() || {}).name || '')})</option>
             ${voices.map(v => `<option ${s.voice === v.name ? 'selected' : ''}>${App.esc(v.name)}</option>`).join('')}
@@ -86,6 +87,7 @@ const Parent = (() => {
     el.querySelector('#setRate').onchange = e => { s2('rate', +e.target.value); Speech.say('Hello! How are you?'); };
     el.querySelector('#setTr').onchange = e => s2('showTr', e.target.checked);
     el.querySelector('#setSfx').onchange = e => s2('sfx', e.target.checked);
+    el.querySelector('#setStep').onchange = e => s2('stepped', e.target.checked);
     const v = el.querySelector('#setVoice');
     if (v) {
       v.onchange = e => { s2('voice', e.target.value); Speech.say('Hello! I am Pitir.'); };

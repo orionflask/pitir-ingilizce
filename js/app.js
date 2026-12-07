@@ -86,30 +86,42 @@ const App = (() => {
     };
   };
 
+  // Kilitli kart: dokununca "Önce … bitir!" der
+  const lockMsg = what => `🔒 Önce ${what} bitir!`;
+  const lockCls = lock => lock ? 'locked' : '';
+  const lockAttr = lock => lock ? `data-lock="${esc(lockMsg(lock))}"` : '';
+  // Adresle doğrudan kilitli sayfaya gelinirse üst sayfaya döndür
+  function locked(lock, backHash) {
+    if (!lock) return false;
+    toast(lockMsg(lock));
+    setTimeout(() => go(backHash), 0);
+    return true;
+  }
+
   screens.theme = (el, [id]) => {
     const t = THEMES.find(x => x.id === id);
     if (!t) return go('#/');
-    const talkStars = Store.stars('talk:' + t.id);
+    const talkStars = Store.stars('talk:' + t.id), talkLock = Store.talkLock(t), selfLock = Store.selfLock(t);
     el.innerHTML = `
       <h1 class="page-title" style="--c:${t.color}"><span>${t.pic}</span> Tema ${t.no}: ${t.title} <small>${t.en}</small></h1>
       <div class="topic-grid">
         ${t.topics.map(tid => {
-          const tp = TOPICS[tid], s = Store.topicStars(tid);
-          return `<a class="topic-card ${s.got === s.max ? 'done' : ''}" href="#/konu/${tid}">
+          const tp = TOPICS[tid], s = Store.topicStars(tid), lock = Store.topicLock(tid);
+          return `<a class="topic-card ${s.got === s.max ? 'done' : ''} ${lockCls(lock)}" href="#/konu/${tid}" ${lockAttr(lock)}>
             <span class="topic-pic">${Pics.html(tp.pic)}</span>
             <b>${tp.title}</b><i>${tp.en}</i>
-            <span class="topic-stars">⭐ ${s.got} / ${s.max}</span>
+            <span class="topic-stars">${lock ? '🔒 Kilitli' : `⭐ ${s.got} / ${s.max}`}</span>
           </a>`;
         }).join('')}
-        <a class="topic-card talk ${talkStars === 3 ? 'done' : ''}" href="#/konus/${t.id}">
+        <a class="topic-card talk ${talkStars === 3 ? 'done' : ''} ${lockCls(talkLock)}" href="#/konus/${t.id}" ${lockAttr(talkLock)}>
           <span class="topic-pic"><span class="pic-emoji">🦉💬</span></span>
           <b>Konuşalım</b><i>Let's talk!</i>
-          <span class="topic-stars">${starRow(talkStars)}</span>
+          <span class="topic-stars">${talkLock ? '🔒 Kilitli' : starRow(talkStars)}</span>
         </a>
-        <a class="topic-card self" href="#/nasil/${t.id}">
+        <a class="topic-card self ${lockCls(selfLock)}" href="#/nasil/${t.id}" ${lockAttr(selfLock)}>
           <span class="topic-pic"><span class="pic-emoji multi">😊🤔</span></span>
           <b>Nasıl gidiyor?</b><i>What about you?</i>
-          <span class="topic-stars">${t.topics.filter(id => Store.selfRate(id)).length} / ${t.topics.length}</span>
+          <span class="topic-stars">${selfLock ? '🔒 Kilitli' : `${t.topics.filter(id => Store.selfRate(id)).length} / ${t.topics.length}`}</span>
         </a>
       </div>`;
   };
@@ -119,6 +131,7 @@ const App = (() => {
   screens.self = (el, [id]) => {
     const t = THEMES.find(x => x.id === id);
     if (!t) return go('#/');
+    if (locked(Store.selfLock(t), '#/tema/' + t.id)) return;
     el.innerHTML = `
       <h1 class="page-title" style="--c:${t.color}"><span class="title-pic"><span class="pic-emoji">😊</span></span> Nasıl gidiyor? <small>What about you?</small></h1>
       <p class="hint">Her konu için yüzlerden birine dokun: <b>😊 çok iyi</b>, <b>😐 biraz</b>, <b>☹️ zor</b>.</p>
@@ -149,15 +162,16 @@ const App = (() => {
     const tp = TOPICS[id];
     if (!tp) return go('#/');
     const theme = THEMES.find(t => t.topics.includes(id));
+    if (locked(Store.topicLock(id), '#/tema/' + theme.id)) return;
     el.innerHTML = `
       <h1 class="page-title" style="--c:${theme.color}"><span class="title-pic">${Pics.html(tp.pic)}</span> ${tp.title} <small>${tp.en}</small></h1>
       <div class="game-list">
         ${tp.games.map((g, i) => {
-          const G = GAMES[g], s = Store.stars(id + ':' + g);
-          return `<a class="game-card" href="#/oyun/${id}/${g}" style="--i:${i}">
+          const G = GAMES[g], s = Store.stars(id + ':' + g), lock = Store.gameLock(id, g);
+          return `<a class="game-card ${lockCls(lock)}" href="#/oyun/${id}/${g}" style="--i:${i}" ${lockAttr(lock)}>
             <span class="game-icon">${G.icon}</span>
             <span class="game-txt"><b>${G.title}</b><i>${G.desc}</i></span>
-            ${starRow(s, G.max)}
+            ${lock ? '<span class="lock-ico">🔒</span>' : starRow(s, G.max)}
           </a>`;
         }).join('')}
       </div>
@@ -167,6 +181,7 @@ const App = (() => {
   screens.game = (el, [topicId, gameId]) => {
     const tp = TOPICS[topicId];
     if (!tp || !Games[gameId]) return go('#/');
+    if (locked(Store.gameLock(topicId, gameId), '#/konu/' + topicId)) return;
     el.innerHTML = '<div class="game"></div>';
     return Games[gameId](el.firstChild, tp, stars => finish(topicId + ':' + gameId, stars, GAMES[gameId].max, '#/konu/' + topicId, location.hash));
   };
@@ -174,6 +189,7 @@ const App = (() => {
   screens.talk = (el, [themeId]) => {
     const t = THEMES.find(x => x.id === themeId);
     if (!t) return go('#/');
+    if (locked(Store.talkLock(t), '#/tema/' + t.id)) return;
     el.innerHTML = '<div class="game"></div>';
     return Games.talk(el.firstChild, t, stars => finish('talk:' + t.id, stars, 3, '#/tema/' + t.id, location.hash));
   };
@@ -274,9 +290,11 @@ const App = (() => {
     render();
   }
   function onPop() {
-    const top = history.state && history.state.app === 'top';
+    const st = history.state && history.state.app;
+    // Adres elle değiştirildi (yeni kayıt): geri tuşu değil, olduğu gibi aç
+    if (!st && !isHome(location.hash)) { history.replaceState({ app: 'top' }, '', location.hash); goingHome = false; return render(); }
     // Telefonun geri tuşu: "top" silindi → ana sayfa yerine üst sayfaya git
-    if (!top && !goingHome && !isHome(shown)) {
+    if (st !== 'top' && !goingHome && !isHome(shown)) {
       const up = parentOf(shown);
       if (!isHome(up)) history.pushState({ app: 'top' }, '', up);
     }
@@ -310,6 +328,11 @@ const App = (() => {
       const a = e.target.closest && e.target.closest('a[href^="#"]');
       if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey) return;
       e.preventDefault();
+      if (a.dataset.lock) { // kilitli: açma, nedenini söyle
+        Sfx.play('bad'); toast(a.dataset.lock);
+        a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake');
+        return;
+      }
       go(a.getAttribute('href'));
     });
     window.addEventListener('popstate', onPop);
