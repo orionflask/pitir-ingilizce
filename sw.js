@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma: dosyalar önbellekte. Değişiklikten sonra VERSION'ı artır.
-const VERSION = 'pitir-v14';
+const VERSION = 'pitir-v15';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css?v=12',
   'js/data.js?v=12', 'js/store.js?v=12', 'js/pics.js?v=12', 'js/speech.js?v=12',

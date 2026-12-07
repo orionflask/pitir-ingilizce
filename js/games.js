@@ -429,12 +429,19 @@ const Games = (() => {
 
   // ---------- Canavarı Bul (kitap s.54: "I've got ...") ----------
   function monster(el, tp, done) {
+    const showTr = Store.settings().showTr;
     pickRounds(el, '👾 Canavarı Bul', MONSTERS, {
       max: 6,
-      hint: 'Hangi canavar konuşuyor? Dinle ve dokun!',
-      speak: m => Speech.say(m.say),
+      hint: 'Hangi canavar konuşuyor? Oku, dinle ve dokun!',
+      // Konuşma tam anlaşılmayabilir: cümle yazılı da görünsün, 🐢 ile yavaş dinlensin
+      extra: m => `<div class="say-bubble"><b>${App.esc(m.say)}</b>${showTr ? `<small>${App.esc(m.tr)}</small>` : ''}
+        <button class="btn round slow-say" aria-label="Yavaş dinle">🐢</button></div>`,
+      speak: (m, body) => {
+        body.querySelector('.slow-say').onclick = () => Speech.say(m.say, { slow: true });
+        return Speech.say(m.say);
+      },
       right: async (m, body) => {
-        body.querySelector('.ask-txt').innerHTML = `<b>${App.esc(m.say)}</b>`;
+        body.querySelector('.ask-txt').innerHTML = '<b>Yes! Bravo!</b>';
         await Speech.say(m.say);
       },
     }, done);

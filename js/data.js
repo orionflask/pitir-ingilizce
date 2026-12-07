@@ -346,12 +346,12 @@ const TALKS = {
 
 // Canavarı Bul (kitap s.54): canavar kendini anlatır, çocuk doğru canavarı seçer. `say` resimle birebir uyumlu olmalı.
 const MONSTERS = [
-  { img: 'monster_1', say: "I've got three eyes and long arms." },
-  { img: 'monster_2', say: "I've got one big eye and a big mouth." },
-  { img: 'monster_3', say: "I've got four legs and purple hair." },
-  { img: 'monster_4', say: "I've got four eyes and a small nose." },
-  { img: 'monster_5', say: "I've got big ears and long legs." },
-  { img: 'monster_6', say: "I've got four arms and a hat." },
+  { img: 'monster_1', say: "I've got three eyes and long arms.", tr: 'Üç gözüm ve uzun kollarım var.' },
+  { img: 'monster_2', say: "I've got one big eye and a big mouth.", tr: 'Bir büyük gözüm ve büyük bir ağzım var.' },
+  { img: 'monster_3', say: "I've got four legs and purple hair.", tr: 'Dört bacağım ve mor saçım var.' },
+  { img: 'monster_4', say: "I've got four eyes and a small nose.", tr: 'Dört gözüm ve küçük bir burnum var.' },
+  { img: 'monster_5', say: "I've got big ears and long legs.", tr: 'Büyük kulaklarım ve uzun bacaklarım var.' },
+  { img: 'monster_6', say: "I've got four arms and a hat.", tr: 'Dört kolum ve bir şapkam var.' },
 ];
 
 // Kimim Ben? (kitap s.49): ipuçları sırayla okunur, çocuk doğru çocuğu seçer.
