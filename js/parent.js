@@ -39,14 +39,16 @@ const Parent = (() => {
 
       <section class="panel">
         <h2>Konulara göre</h2>
+        <p class="note">İlk sütun: çocuğun kendi değerlendirmesi ("Nasıl gidiyor?" ekranı) — 😊 çok iyi, 😐 biraz, ☹️ zor.</p>
         ${THEMES.map(t => `
           <h3>Tema ${t.no} · ${t.title} <small>(kitapta ${t.pages})</small></h3>
           <table class="prog">
             ${t.topics.map(id => {
               const tp = TOPICS[id];
-              return `<tr><td>${tp.title}</td>${tp.games.map(g => `<td title="${GAMES[g].title}">${GAMES[g].icon} ${App.starRow(Store.stars(id + ':' + g), GAMES[g].max)}</td>`).join('')}</tr>`;
+              const sv = Store.selfRate(id);
+              return `<tr><td>${tp.title}</td><td title="Kendi değerlendirmesi">${sv ? ['', '😊', '😐', '☹️'][sv] : '·'}</td>${tp.games.map(g => `<td title="${GAMES[g].title}">${GAMES[g].icon} ${App.starRow(Store.stars(id + ':' + g), GAMES[g].max)}</td>`).join('')}</tr>`;
             }).join('')}
-            <tr><td>Konuşalım</td><td>💬 ${App.starRow(Store.stars('talk:' + t.id))}</td></tr>
+            <tr><td>Konuşalım</td><td></td><td>💬 ${App.starRow(Store.stars('talk:' + t.id))}</td></tr>
           </table>`).join('')}
       </section>
 

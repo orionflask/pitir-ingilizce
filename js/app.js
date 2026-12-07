@@ -106,7 +106,43 @@ const App = (() => {
           <b>Konuşalım</b><i>Let's talk!</i>
           <span class="topic-stars">${starRow(talkStars)}</span>
         </a>
+        <a class="topic-card self" href="#/nasil/${t.id}">
+          <span class="topic-pic"><span class="pic-emoji multi">😊🤔</span></span>
+          <b>Nasıl gidiyor?</b><i>What about you?</i>
+          <span class="topic-stars">${t.topics.filter(id => Store.selfRate(id)).length} / ${t.topics.length}</span>
+        </a>
       </div>`;
+  };
+
+  // Kitaptaki "What about you?": çocuk her konu için kendini değerlendirir (yüz seçer)
+  const FACES = [[1, '😊', 'Çok iyi', '#66bb6a'], [2, '😐', 'Biraz', '#ffb300'], [3, '☹️', 'Zor', '#ef5350']];
+  screens.self = (el, [id]) => {
+    const t = THEMES.find(x => x.id === id);
+    if (!t) return go('#/');
+    el.innerHTML = `
+      <h1 class="page-title" style="--c:${t.color}"><span class="title-pic"><span class="pic-emoji">😊</span></span> Nasıl gidiyor? <small>What about you?</small></h1>
+      <p class="hint">Her konu için yüzlerden birine dokun: <b>😊 çok iyi</b>, <b>😐 biraz</b>, <b>☹️ zor</b>.</p>
+      <div class="self-list">
+        ${t.topics.map(tid => {
+          const tp = TOPICS[tid], v = Store.selfRate(tid);
+          return `<div class="self-row" data-id="${tid}">
+            <span class="self-pic">${Pics.html(tp.pic)}</span>
+            <span class="self-txt"><b>${tp.title}</b><i>${tp.en}</i></span>
+            <span class="faces">${FACES.map(([n, f, l, c]) => `<button class="face ${v === n ? 'on' : ''}" data-v="${n}" style="--c:${c}" aria-label="${l}" title="${l}">${f}</button>`).join('')}</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="result-btns"><a class="btn primary" href="#/tema/${t.id}">✅ Bitti</a></div>`;
+    el.querySelectorAll('.self-row').forEach(row => {
+      const tp = TOPICS[row.dataset.id];
+      row.querySelector('.self-pic').onclick = () => Speech.say(tp.en);
+      row.querySelectorAll('.face').forEach(b => b.onclick = () => {
+        row.querySelectorAll('.face').forEach(x => x.classList.toggle('on', x === b));
+        Store.setSelfRate(row.dataset.id, +b.dataset.v);
+        Sfx.play(+b.dataset.v === 1 ? 'ok' : 'flip');
+      });
+    });
+    Speech.say('What about you?');
   };
 
   screens.topic = (el, [id]) => {
@@ -209,7 +245,7 @@ const App = (() => {
   };
 
   // ---------------- Yönlendirme ----------------
-  const ROUTES = { '': 'home', tema: 'theme', konu: 'topic', oyun: 'game', konus: 'talk', album: 'album', ebeveyn: 'parent' };
+  const ROUTES = { '': 'home', tema: 'theme', konu: 'topic', oyun: 'game', konus: 'talk', nasil: 'self', album: 'album', ebeveyn: 'parent' };
 
   function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
 
@@ -223,12 +259,12 @@ const App = (() => {
     el.scrollTop = 0; window.scrollTo(0, 0);
     document.getElementById('homeBtn').hidden = name === 'home';
     const back = document.getElementById('backBtn');
-    const backTo = { theme: '#/', topic: null, game: null, talk: null, album: '#/', parent: '#/' }[name];
+    const backTo = { theme: '#/', topic: null, game: null, talk: null, self: null, album: '#/', parent: '#/' }[name];
     back.hidden = name === 'home';
     back.onclick = () => {
       if (name === 'topic') { const th = THEMES.find(t => t.topics.includes(parts[1])); return go('#/tema/' + (th ? th.id : '')); }
       if (name === 'game') return go('#/konu/' + parts[1]);
-      if (name === 'talk') return go('#/tema/' + parts[1]);
+      if (name === 'talk' || name === 'self') return go('#/tema/' + parts[1]);
       go(backTo || '#/');
     };
     const r = screens[name](el, parts.slice(1));

@@ -101,7 +101,7 @@ const TOPICS = {
   },
   furniture: {
     title: 'Sınıfımız', en: 'Our Classroom', pic: '🪑',
-    games: ['learn', 'listen', 'memory', 'read'],
+    games: ['learn', 'listen', 'memory', 'read', 'build'],
     items: [
       { en: 'desk', tr: 'sıra', pic: 'img:desk' },
       { en: 'chair', tr: 'sandalye', pic: 'img:chair' },
@@ -140,7 +140,7 @@ const TOPICS = {
   },
   num2: {
     title: 'Sayılar 11–20', en: 'Numbers 11–20', pic: 'num:15',
-    games: ['learn', 'listen', 'memory', 'read'],
+    games: ['learn', 'listen', 'memory', 'read', 'keys'],
     items: ['eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
       .map((en, i) => ({ en, tr: String(i + 11), pic: 'count:' + (i + 11) })),
   },
@@ -260,4 +260,6 @@ const GAMES = {
   memory: { title: 'Hafıza', icon: '🃏', desc: 'Eşleri bul', max: 3 },
   read: { title: 'Oku ve Bul', icon: '📖', desc: 'Doğru yazıyı seç', max: 3 },
   letter: { title: 'Harfi Bul', icon: '🔤', desc: 'Hangi harfle başlıyor?', max: 3 },
+  keys: { title: 'Kilit ve Anahtar', icon: '🔑', desc: 'İşlemi yap, anahtarı bul', max: 3 },
+  build: { title: 'Sınıfımı Kur', icon: '🏫', desc: 'Duyduğun eşyayı sınıfa koy', max: 3 },
 };

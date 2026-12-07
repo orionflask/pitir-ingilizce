@@ -54,12 +54,16 @@ const Store = (() => {
     set('words', w);
   }
 
+  // Çocuğun kendi değerlendirmesi (kitaptaki "What about you?"): { topicId: { v: 1 iyi | 2 orta | 3 zor, d: gün } }
+  const selfRate = id => (get('self', {})[id] || {}).v || 0;
+  function setSelfRate(id, v) { const all = get('self', {}); all[id] = { v, d: today() }; set('self', all); }
+
   const settings = () => Object.assign({ name: '', rate: 0.8, sfx: true, showTr: true, voice: '' }, get('settings', {}));
   const setSetting = (k, v) => { const s = settings(); s[k] = v; set('settings', s); };
 
   function reset() {
-    ['stars', 'words', 'activity', 'stickersSeen'].forEach(k => localStorage.removeItem(P + k));
+    ['stars', 'words', 'activity', 'stickersSeen', 'self'].forEach(k => localStorage.removeItem(P + k));
   }
 
-  return { get, set, stars, saveStars, totalStars, topicStars, themeStars, markWord, settings, setSetting, reset, today };
+  return { get, set, stars, saveStars, totalStars, topicStars, themeStars, markWord, selfRate, setSelfRate, settings, setSetting, reset, today };
 })();

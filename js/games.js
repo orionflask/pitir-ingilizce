@@ -262,6 +262,129 @@ const Games = (() => {
     round();
   }
 
+  // ---------- Kilit ve Anahtar (kitap s. 42: işlemi yap, sayının adını bul) ----------
+  const NUM_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+    'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+  const LOCK_SUMS = [[5, 5], [9, 2], [7, 9], [6, 9], [11, 6], [8, 4], [10, 10], [7, 6]];
+  const LOCK_COLORS = ['#f48fb1', '#81c784', '#ffb74d', '#f06292', '#4dd0e1', '#ce93d8', '#fff176', '#aed581'];
+  const lockSvg = (txt, c) => `<svg class="lock-svg" viewBox="0 0 120 150" aria-hidden="true">
+      <path class="shackle" d="M32 72V44a28 28 0 0 1 56 0v28" fill="none" stroke="#546e7a" stroke-width="11" stroke-linecap="round"/>
+      <rect x="10" y="66" width="100" height="78" rx="14" fill="${c}" stroke="#37474f" stroke-width="4"/>
+      <circle cx="60" cy="88" r="7" fill="#37474f"/><path d="M57 92h6l2 12h-10z" fill="#37474f"/>
+      <text x="60" y="131" text-anchor="middle" font-size="${txt.length > 7 ? 18 : 22}" font-weight="900" fill="#263238" font-family="Nunito,Arial,sans-serif">${txt}</text></svg>`;
+  const keySvg = `<svg class="key-svg" viewBox="0 0 120 50" aria-hidden="true">
+      <circle cx="22" cy="25" r="16" fill="#fff" stroke="#6d4c41" stroke-width="6"/>
+      <path d="M38 25h72M96 25v13M108 25v10" fill="none" stroke="#6d4c41" stroke-width="7" stroke-linecap="round"/></svg>`;
+
+  function keys(el, tp, done) {
+    const rounds = shuffle(LOCK_SUMS.map((ab, i) => ({ a: ab[0], b: ab[1], c: LOCK_COLORS[i] })));
+    const body = header(el, '🔑 Kilit ve Anahtar', rounds.length);
+    let r = 0, mistakes = 0;
+    function round() {
+      const q = rounds[r], n = q.a + q.b;
+      const near = shuffle([n - 3, n - 2, n - 1, n + 1, n + 2, n + 3].filter(x => x >= 10 && x <= 20 && x !== n));
+      const opts = shuffle([n, ...near.slice(0, 3)]);
+      let missed = false, locked = false;
+      body.innerHTML = `
+        <div class="lock-wrap"><button class="lock" aria-label="Dinle">${lockSvg(`${q.a} + ${q.b} =`, q.c)}</button></div>
+        <p class="read-q">Kilidi aç! İşlemi yap, doğru anahtarı bul.</p>
+        <div class="keys">${opts.map(k => `<button class="key" data-n="${k}">${keySvg}<b>${NUM_WORDS[k]}</b></button>`).join('')}</div>`;
+      const ask = () => Speech.say(`${NUM_WORDS[q.a]} plus ${NUM_WORDS[q.b]}?`);
+      body.querySelector('.lock').onclick = ask;
+      body.querySelectorAll('.key').forEach(b => b.onclick = async () => {
+        if (locked) return;
+        const k = +b.dataset.n;
+        if (k === n) {
+          locked = true;
+          b.classList.add('right');
+          body.querySelector('.lock').classList.add('open');
+          Sfx.play('ok');
+          Store.markWord(NUM_WORDS[n], !missed);
+          markDot(el, r, !missed);
+          await Speech.say(`${NUM_WORDS[q.a]} plus ${NUM_WORDS[q.b]} is ${NUM_WORDS[n]}.`);
+          await wait(400);
+          if (!alive(body)) return;
+          r++;
+          if (r < rounds.length) round(); else done(starsFor(mistakes, rounds.length));
+        } else {
+          if (!missed) mistakes++;
+          missed = true;
+          b.classList.add('wrong'); b.disabled = true;
+          shake(b); Sfx.play('bad');
+          Speech.say(NUM_WORDS[k]);
+        }
+      });
+      setTimeout(ask, 250);
+    }
+    round();
+  }
+
+  // ---------- Sınıfımı Kur (kitap s. 42 projesi: sınıfı eşyalarla kur, konuş) ----------
+  // Yerleşim: sahnenin yüzdesi (sol, üst, genişlik); sıra = çiziliş sırası
+  const BUILD = [
+    ['window', 4, 7, 19], ['board', 29, 9, 35], ['clock', 69, 4, 9], ['door', 81, 27, 15],
+    ['bookcase', 2, 40, 17], ['table', 60, 58, 23], ['computer', 64, 46, 14], ['desk', 27, 60, 19], ['chair', 46, 66, 11],
+  ];
+  function build(el, tp, done) {
+    const byEn = Object.fromEntries(tp.items.map(it => [it.en, it]));
+    const list = shuffle(BUILD.filter(([en]) => byEn[en]));
+    const body = header(el, '🏫 Sınıfımı Kur', list.length);
+    body.innerHTML = `
+      <div class="room"><div class="room-wall"></div><div class="room-floor"></div></div>
+      <div class="ask build-ask"><button class="btn round speak-btn" aria-label="Tekrar dinle">🔊</button><span>Dinle ve sınıfa koy!</span></div>
+      <div class="tray"></div>`;
+    const room = body.querySelector('.room'), tray = body.querySelector('.tray');
+    const placed = new Set();
+    let r = 0, mistakes = 0;
+    const put = ([en, l, t, w]) => {
+      const z = BUILD.findIndex(b => b[0] === en);
+      room.insertAdjacentHTML('beforeend', `<button class="room-item pop-in" data-en="${en}" style="left:${l}%;top:${t}%;width:${w}%;z-index:${z + 1}" aria-label="${en}"><img src="img/cut/${en}.webp" alt="" draggable="false"></button>`);
+      room.lastElementChild.onclick = () => Speech.say(`It's a ${en}.`);
+    };
+    function round() {
+      const target = list[r];
+      const rest = list.filter(b => !placed.has(b[0]) && b !== target);
+      const opts = shuffle([target, ...shuffle(rest).slice(0, 2)]);
+      let missed = false, locked = false;
+      tray.innerHTML = opts.map((b, k) => `<button class="tray-item" data-k="${k}"><img src="img/cut/${b[0]}.webp" alt="" draggable="false"></button>`).join('');
+      const speak = () => Speech.say(`The ${target[0]}, please!`);
+      body.querySelector('.speak-btn').onclick = speak;
+      tray.querySelectorAll('.tray-item').forEach(b => b.onclick = async () => {
+        if (locked) return;
+        const o = opts[+b.dataset.k];
+        if (o === target) {
+          locked = true;
+          placed.add(target[0]);
+          b.classList.add('gone');
+          put(target);
+          Sfx.play('ok');
+          Store.markWord(target[0], !missed);
+          markDot(el, r, !missed);
+          await Speech.say(byEn[target[0]].say || target[0]);
+          await wait(300);
+          if (!alive(body)) return;
+          r++;
+          if (r < list.length) round(); else finale();
+        } else {
+          if (!missed) mistakes++;
+          missed = true;
+          b.classList.add('wrong'); b.disabled = true;
+          shake(b); Sfx.play('bad');
+          setTimeout(speak, 500);
+        }
+      });
+      setTimeout(speak, 250);
+    }
+    // Bitince: sınıfı gezsin, eşyalara dokunup konuşsun
+    async function finale() {
+      body.querySelector('.build-ask').innerHTML = '<span><b>This is my classroom!</b> Eşyalara dokun, adını duy.</span>';
+      tray.innerHTML = '<button class="btn primary big-btn">✅ Bitti!</button>';
+      tray.querySelector('button').onclick = () => done(starsFor(mistakes, list.length));
+      Speech.say('This is my classroom!');
+    }
+    round();
+  }
+
   // ---------- Konuşalım ----------
   function talk(el, theme, done) {
     const name = Store.settings().name || 'Tom';
@@ -327,5 +450,5 @@ const Games = (() => {
     round();
   }
 
-  return { learn, listen, read, memory, letter, talk };
+  return { learn, listen, read, memory, letter, keys, build, talk };
 })();

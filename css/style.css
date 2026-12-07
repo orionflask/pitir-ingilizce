@@ -168,6 +168,7 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 .topic-card:active { transform: scale(.97); }
 .topic-card.done { border-color: var(--star); background: #fffbea; }
 .topic-card.talk { border-color: #ab47bc; }
+.topic-card.self { border-color: #66bb6a; }
 .topic-pic { font-size: 64px; width: 84px; height: 84px; display: grid; place-items: center; }
 .topic-card b { font-size: 20px; }
 .topic-card i { font-style: normal; color: var(--soft); font-size: 15px; }
@@ -396,5 +397,55 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
   .memory { gap: 7px; }
   .msg b { font-size: 20px; }
   .answer-txt { font-size: 19px; }
+}
+/* ---------- Kilit ve Anahtar ---------- */
+.lock-wrap { display: flex; justify-content: center; margin: 4px 0 6px; }
+.lock { background: none; border: 0; padding: 0; cursor: pointer; width: min(190px, 48vw); }
+.lock-svg { width: 100%; display: block; filter: drop-shadow(0 6px 4px rgba(0,0,0,.15)); }
+.lock .shackle { transition: transform .45s cubic-bezier(.3,1.6,.5,1); transform-origin: 88px 72px; }
+.lock.open .shackle { transform: translateY(-14px) rotate(28deg); }
+.lock.open { animation: pop .5s; }
+.keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 520px; margin: 0 auto; }
+.key { background: #fff; border: 4px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 10px 8px 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: transform .12s; }
+.key:active { transform: scale(.95); }
+.key-svg { width: 70%; max-width: 120px; }
+.key b { font-size: clamp(20px, 5vw, 28px); font-weight: 900; color: #1565c0; }
+.key.right { border-color: var(--ok); background: #e8f5e9; animation: pop .4s; }
+.key.wrong { border-color: var(--bad); background: #ffebee; opacity: .55; }
+
+/* ---------- Sınıfımı Kur ---------- */
+.room { position: relative; width: 100%; max-width: 640px; margin: 0 auto; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden;
+  border: 4px solid var(--line); box-shadow: var(--shadow); }
+.room-wall { position: absolute; inset: 0 0 38% 0; background: linear-gradient(#cfe8f3, #b9dcea); }
+.room-wall::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4%; background: #8d6e63; }
+.room-floor { position: absolute; inset: 62% 0 0 0; background: repeating-linear-gradient(90deg, #e2b77f 0 12%, #d9a86c 12% 12.6%); }
+.room-item { position: absolute; background: none; border: 0; padding: 0; cursor: pointer; }
+.room-item img { width: 100%; display: block; filter: drop-shadow(0 3px 2px rgba(0,0,0,.18)); }
+.pop-in { animation: popIn .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes popIn { from { transform: scale(.2); opacity: 0; } }
+.build-ask { margin: 12px 0 10px; }
+.tray { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; min-height: 110px; }
+.tray-item { width: min(120px, 28vw); aspect-ratio: 1; background: #fff; border: 4px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+  padding: 8px; cursor: pointer; display: grid; place-items: center; transition: transform .12s; }
+.tray-item img { max-width: 100%; max-height: 100%; }
+.tray-item:active { transform: scale(.95); }
+.tray-item.wrong { border-color: var(--bad); background: #ffebee; opacity: .55; }
+.tray-item.gone { visibility: hidden; }
+
+/* ---------- Nasıl gidiyor? ---------- */
+.self-list { display: grid; gap: 12px; max-width: 640px; margin: 0 auto; }
+.self-row { display: flex; align-items: center; gap: 12px; background: #fff; border: 4px solid var(--line); border-radius: 20px; padding: 10px 12px; box-shadow: var(--shadow); }
+.self-pic { width: 64px; height: 64px; flex: none; font-size: 44px; display: grid; place-items: center; }
+.self-pic .pic-img { border-radius: 10px; }
+.self-txt { flex: 1; min-width: 0; }
+.self-txt b { display: block; font-size: 19px; }
+.self-txt i { color: var(--soft); font-size: 15px; }
+.faces { display: flex; gap: 6px; flex: none; }
+.face { font-size: 34px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid transparent; background: #f5f1e8; cursor: pointer; line-height: 1; filter: grayscale(.6); opacity: .75; }
+.face.on { border-color: var(--c, #66bb6a); background: #fff; filter: none; opacity: 1; transform: scale(1.12); }
+@media (max-width: 520px) {
+  .self-row { flex-wrap: wrap; }
+  .faces { width: 100%; justify-content: space-around; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
