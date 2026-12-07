@@ -90,7 +90,7 @@ const Parent = (() => {
     el.querySelector('#setStep').onchange = e => s2('stepped', e.target.checked);
     const v = el.querySelector('#setVoice');
     if (v) {
-      v.onchange = e => { s2('voice', e.target.value); Speech.say('Hello! I am Pitir.'); };
+      v.onchange = e => { s2('voice', e.target.value); Speech.say('Hello! I am Ollie.'); };
       el.querySelector('#testVoice').onclick = e => { e.preventDefault(); Speech.say('Hello! What colour is the pencil? It is red.'); };
     }
     el.querySelectorAll('.chip').forEach(c => c.onclick = () => Speech.say(c.dataset.en));

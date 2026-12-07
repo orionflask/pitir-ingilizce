@@ -248,11 +248,11 @@ const TOPICS = {
   },
 };
 
-// Konuşalım: Pıtır soruyor, çocuk cevabı seçiyor. `pic` sorunun yanında gösterilen resim.
+// Konuşalım: baykuş Ollie soruyor, çocuk cevabı seçiyor. `pic` sorunun yanında gösterilen resim.
 // `a` doğru cevap; `wrong` çeldiriciler (yoksa diğer soruların cevaplarından seçilir).
 const TALKS = {
   t1: [
-    { q: 'Hello! My name is Pıtır. What\'s your name?', qSay: 'Hello! My name is Pitir. What\'s your name?', tr: 'Merhaba! Benim adım Pıtır. Senin adın ne?', pic: 'img:pitir', a: 'My name is {name}.', aTr: 'Benim adım {name}.' },
+    { q: 'Hello! My name is Ollie. What\'s your name?', tr: 'Merhaba! Benim adım Ollie. Senin adın ne?', pic: 'img:pitir', a: 'My name is {name}.', aTr: 'Benim adım {name}.' },
     { q: 'Nice to meet you.', tr: 'Tanıştığıma memnun oldum.', pic: 'img:nice_to_meet', a: 'Nice to meet you, too.', aTr: 'Ben de memnun oldum.' },
     { q: 'How are you?', tr: 'Nasılsın?', pic: 'img:how_are_you', a: "I'm fine, thank you.", aTr: 'İyiyim, teşekkür ederim.' },
     { q: 'What is this?', tr: 'Bu ne?', pic: 'img:library', a: "It's a library.", aTr: 'Bu bir kütüphane.' },

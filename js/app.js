@@ -55,8 +55,8 @@ const App = (() => {
       <section class="hello">
         <div class="mascot bob" id="mascot">🦉</div>
         <div class="bubble">
-          ${name ? `Merhaba <b>${esc(name)}</b>! Ben <b>Pıtır</b>. Hadi İngilizce oynayalım!`
-                 : `Merhaba! Ben <b>Pıtır</b>. Senin adın ne?
+          ${name ? `Merhaba <b>${esc(name)}</b>! Ben <b>Ollie</b>. Hadi İngilizce oynayalım!`
+                 : `Merhaba! Ben <b>Ollie</b>. Senin adın ne?
                     <form id="nameForm" class="name-form"><input id="nameIn" maxlength="14" placeholder="Adını yaz" autocomplete="off"><button class="btn small">Tamam</button></form>`}
         </div>
       </section>

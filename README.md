@@ -1,4 +1,4 @@
-# Pıtır ile İngilizce
+# English with Ollie
 
 İngilizceye yeni başlayan ilkokul 2. sınıf öğrencisi için resimli, sesli mini oyunlar: okul, sınıf, renkler, sayılar, haftanın günleri, sınıf komutları ve ilk harfler.
 
