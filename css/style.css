@@ -98,6 +98,12 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 .pic-day-top { width: 100%; height: .22em; border-bottom: .03em solid #37474f; }
 .pic-day-n { font-weight: 900; font-size: .55em; line-height: 1.1; }
 .pic-day-tr { font-size: .2em; font-weight: 800; color: var(--soft); }
+.pic-dayimg { display: flex; flex-direction: column; align-items: center; width: 100%; aspect-ratio: 1; gap: .05em; }
+.pic-dayimg > img { flex: 1; min-height: 0; width: 100%; object-fit: contain; display: block; }
+.pic-dayimg .pic-week { flex: none; font-size: clamp(48px, .72em, 64px); gap: .08em; }
+.card-pic:has(.pic-dayimg) { width: min(280px, 70vw); height: min(280px, 70vw); font-size: 110px; }
+.read-pic:has(.pic-dayimg), .choice:has(.pic-dayimg) { padding: 6px; }
+.q-pic:has(.pic-dayimg) { height: auto; width: min(160px, 42vw); font-size: 46px; }
 .pic-week { display: inline-flex; flex-direction: column; align-items: center; gap: .12em; max-width: 100%; }
 .wd-name {
   font-size: .26em; font-weight: 900; color: #fff; background: var(--dc); border-radius: .5em; padding: .35em .6em;

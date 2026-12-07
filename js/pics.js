@@ -45,6 +45,7 @@ const Pics = (() => {
   const DAY_COLORS = ['#ef5350', '#ffa726', '#ffee58', '#66bb6a', '#42a5f5', '#7e57c2', '#ec407a'];
   const DAY_TR = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
   const COUNT_OBJ = ['apple', 'duck', 'ball', 'cat', 'car', 'frog', 'bear', 'book', 'cap', 'crayon'];
+  const DAY_EN = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
   const DAY_FULL = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 
   function svg(name) {
@@ -72,10 +73,10 @@ const Pics = (() => {
       out = `<span class="pic-count${n > 10 ? ' tens' : ''}"><span class="pic-num" style="--h:${(n * 37) % 360}">${n}</span>
         <span class="cnt-grid">${n > 10 ? `<span class="ten">${one.repeat(10)}</span><span class="ten">${one.repeat(n - 10)}</span>` : one.repeat(n)}</span></span>`;
     } else if (pic.startsWith('day:')) {
-      // Hafta şeridi: yedi gün yan yana, istenen gün büyük ve renkli
+      // Günün resmi (Can'ın o günkü etkinliği) + altta gün adı ve hafta şeridi
       const d = +pic.slice(4) - 1;
-      out = `<span class="pic-week"><span class="wd-name" style="--dc:${DAY_COLORS[d]}">${DAY_FULL[d]}</span>
-        <span class="wd-strip">${DAY_TR.map((t, i) => `<i class="${i === d ? 'on' : ''}" style="--dc:${DAY_COLORS[i]}"></i>`).join('')}</span></span>`;
+      out = `<span class="pic-dayimg"><img src="img/day_${DAY_EN[d]}.webp" alt="" draggable="false"><span class="pic-week"><span class="wd-name" style="--dc:${DAY_COLORS[d]}">${DAY_FULL[d]}</span>
+        <span class="wd-strip">${DAY_TR.map((t, i) => `<i class="${i === d ? 'on' : ''}" style="--dc:${DAY_COLORS[i]}"></i>`).join('')}</span></span></span>`;
     } else if (pic.startsWith('letter:')) {
       out = `<span class="pic-letter">${pic.slice(7)}</span>`;
     } else {
