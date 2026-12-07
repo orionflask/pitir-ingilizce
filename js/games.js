@@ -219,14 +219,16 @@ const Games = (() => {
 
   // ---------- Harfi Bul ----------
   function letter(el, tp, done) {
-    const rounds = shuffle(tp.items);
+    const rounds = shuffle(tp.items).slice(0, 8);
     const body = header(el, '🔤 Harfi Bul', rounds.length);
     const topicLetters = [...new Set(tp.items.map(x => x.letter))];
     let r = 0, mistakes = 0;
     function round() {
       const target = rounds[r];
-      const extra = shuffle('ABCD'.split('').filter(l => !topicLetters.includes(l)))[0];
-      const opts = shuffle([...topicLetters, extra]);
+      // Hedef + konudan en çok 2 harf + dışarıdan harflerle 4 seçenek
+      const mates = shuffle(topicLetters.filter(l => l !== target.letter)).slice(0, 2);
+      const extra = shuffle('ABCDEFGHIJ'.split('').filter(l => !topicLetters.includes(l))).slice(0, 3 - mates.length);
+      const opts = shuffle([target.letter, ...mates, ...extra]);
       let missed = false, locked = false;
       const rest = App.esc(target.en.slice(1));
       body.innerHTML = `
@@ -385,6 +387,150 @@ const Games = (() => {
     round();
   }
 
+  // Çoktan seçmeli resimli tur iskeleti (Canavarı Bul, Kimim Ben?)
+  function pickRounds(el, title, list, opt, done) {
+    const rounds = shuffle(list).slice(0, opt.max || list.length);
+    const body = header(el, title, rounds.length);
+    let r = 0, mistakes = 0;
+    function round() {
+      const target = rounds[r];
+      const opts = choicesFor(target, list, 3);
+      let missed = false, locked = false;
+      body.innerHTML = `
+        <div class="ask"><button class="btn round huge speak-btn" aria-label="Tekrar dinle">🔊</button><span class="ask-txt">${opt.hint}</span></div>
+        ${opt.extra ? opt.extra(target) : ''}
+        <div class="choices n3">${opts.map((o, k) => `<button class="choice" data-k="${k}">${Pics.html('img:' + o.img)}</button>`).join('')}</div>`;
+      const speak = () => opt.speak(target, body);
+      body.querySelector('.speak-btn').onclick = () => opt.speak(target, body, true);
+      body.querySelectorAll('.choice').forEach(b => b.onclick = async () => {
+        if (locked) return;
+        if (opts[+b.dataset.k] === target) {
+          locked = true;
+          b.classList.add('right');
+          Sfx.play('ok');
+          markDot(el, r, !missed);
+          Speech.stop && Speech.stop();
+          await opt.right(target, body);
+          await wait(450);
+          if (!alive(body)) return;
+          r++;
+          if (r < rounds.length) round(); else done(starsFor(mistakes, rounds.length));
+        } else {
+          if (!missed) mistakes++;
+          missed = true;
+          b.classList.add('wrong'); b.disabled = true;
+          shake(b); Sfx.play('bad');
+        }
+      });
+      setTimeout(speak, 250);
+    }
+    round();
+  }
+
+  // ---------- Canavarı Bul (kitap s.54: "I've got ...") ----------
+  function monster(el, tp, done) {
+    pickRounds(el, '👾 Canavarı Bul', MONSTERS, {
+      max: 6,
+      hint: 'Hangi canavar konuşuyor? Dinle ve dokun!',
+      speak: m => Speech.say(m.say),
+      right: async (m, body) => {
+        body.querySelector('.ask-txt').innerHTML = `<b>${App.esc(m.say)}</b>`;
+        await Speech.say(m.say);
+      },
+    }, done);
+  }
+
+  // ---------- Kimim Ben? (kitap s.49: "I'm a girl. I've got brown hair. Who am I?") ----------
+  function who(el, tp, done) {
+    const showTr = Store.settings().showTr;
+    pickRounds(el, '🕵️ Kimim Ben?', KIDS, {
+      max: 6,
+      hint: 'İpuçlarını dinle. Ben kimim?',
+      extra: k => `<div class="clues">${k.clues.map(c => `<span class="clue">${App.esc(c)}</span>`).join('')}<span class="clue q">Who am I?</span></div>`,
+      // İpuçları birer birer açılır ve okunur
+      speak: async (k, body) => {
+        const cl = [...body.querySelectorAll('.clue')];
+        for (let i = 0; i < cl.length; i++) {
+          if (!cl[i].isConnected || body.querySelector('.choice.right')) return;
+          cl[i].classList.add('on');
+          await Speech.say(i < k.clues.length ? k.clues[i] : 'Who am I?');
+          await wait(250);
+        }
+      },
+      right: async k => { await Speech.say('Yes! That\'s me!'); },
+    }, done);
+  }
+
+  // ---------- Giydir (kitap s.50–51: hava durumu + giysiler) ----------
+  const DRESS_EN = { tshirt: 'T-shirt', shirt: 'shirt', dress: 'dress', coat: 'coat', jacket: 'jacket', hat: 'hat', scarf: 'scarf', gloves: 'gloves', shoes: 'shoes', glasses: 'glasses', umbrella: 'umbrella' };
+  // Giysinin çocuk resmi (img/cut/dress_kid.webp) kutusundaki yeri: [sol%, üst%, genişlik%, z]; eldiven iki ayrı parça
+  const DRESS_POS = {
+    tshirt: [[0, 26, 100, 2]], jacket: [[-5, 25.5, 110, 2]], coat: [[-5, 25, 110, 3]],
+    scarf: [[20, 23, 60, 4]], hat: [[12, -12, 76, 5]], glasses: [[25, 12.5, 50, 5]],
+    gloves: [[-3, 57, 22, 4, 'gloves_l'], [81, 57, 22, 4, 'gloves_r']], umbrella: [[20, -22, 160, 0]],
+  };
+  function dress(el, tp, done) {
+    const steps = DRESS.flatMap((s, si) => s.items.map((it, k) => ({ s, si, it, first: k === 0 })));
+    const body = header(el, '🧥 Giydir', steps.length);
+    body.innerHTML = `
+      <div class="dress-top"><span class="dress-weather"></span><span class="dress-say"></span></div>
+      <div class="dress-stage"><div class="dress-body"><img class="dress-kid" src="img/cut/dress_kid.webp" alt="" draggable="false"></div></div>
+      <div class="ask build-ask"><button class="btn round speak-btn" aria-label="Tekrar dinle">🔊</button><span>Dinle ve giydir!</span></div>
+      <div class="tray"></div>`;
+    const stage = body.querySelector('.dress-stage'), kid = body.querySelector('.dress-body'), tray = body.querySelector('.tray');
+    const all = Object.keys(DRESS_EN);
+    let r = 0, mistakes = 0, worn = new Set();
+    const cmd = it => it === 'umbrella' ? 'Take your umbrella!' : `Put on your ${DRESS_EN[it]}!`;
+    function round() {
+      const st = steps[r];
+      if (st.first) {
+        kid.querySelectorAll('.worn').forEach(n => n.remove());
+        worn = new Set();
+        body.querySelector('.dress-weather').innerHTML = Pics.html('img:weather_' + st.s.weather);
+        body.querySelector('.dress-say').textContent = st.s.say;
+        stage.dataset.w = st.s.weather;
+      }
+      const opts = shuffle([st.it, ...shuffle(all.filter(x => x !== st.it && !worn.has(x) && !st.s.items.includes(x))).slice(0, 2)]);
+      let missed = false, locked = false;
+      tray.innerHTML = opts.map((o, k) => `<button class="tray-item" data-k="${k}" aria-label="${DRESS_EN[o]}"><img src="img/cut/${o}.webp" alt="" draggable="false"></button>`).join('');
+      const speak = () => Speech.say(st.first && !locked ? `${st.s.say} ${cmd(st.it)}` : cmd(st.it));
+      body.querySelector('.speak-btn').onclick = () => Speech.say(cmd(st.it));
+      tray.querySelectorAll('.tray-item').forEach(b => b.onclick = async () => {
+        if (locked) return;
+        const o = opts[+b.dataset.k];
+        if (o === st.it) {
+          locked = true;
+          worn.add(o);
+          b.classList.add('gone');
+          DRESS_POS[o].forEach(([l, t, w, z, src]) => kid.insertAdjacentHTML('beforeend',
+            `<img class="worn pop-in" src="img/cut/${src || o}.webp" alt="" style="left:${l}%;top:${t}%;width:${w}%;z-index:${z}">`));
+          Sfx.play('ok');
+          Store.markWord(DRESS_EN[o], !missed);
+          markDot(el, r, !missed);
+          await Speech.say(o === 'umbrella' ? "I've got an umbrella." : `I've got a ${DRESS_EN[o]}.`.replace('a gloves', 'gloves').replace('a glasses', 'glasses'));
+          await wait(350);
+          if (!alive(body)) return;
+          r++;
+          if (r < steps.length) round(); else finale();
+        } else {
+          if (!missed) mistakes++;
+          missed = true;
+          b.classList.add('wrong'); b.disabled = true;
+          shake(b); Sfx.play('bad');
+          Speech.say(DRESS_EN[o]).then(() => setTimeout(() => Speech.say(cmd(st.it)), 300));
+        }
+      });
+      setTimeout(speak, 250);
+    }
+    function finale() {
+      body.querySelector('.build-ask').innerHTML = '<span><b>Well done!</b> Hazırsın!</span>';
+      tray.innerHTML = '<button class="btn primary big-btn">✅ Bitti!</button>';
+      tray.querySelector('button').onclick = () => done(starsFor(mistakes, steps.length));
+      Speech.say('Well done!');
+    }
+    round();
+  }
+
   // ---------- Konuşalım ----------
   function talk(el, theme, done) {
     const name = Store.settings().name || 'Tom';
@@ -450,5 +596,5 @@ const Games = (() => {
     round();
   }
 
-  return { learn, listen, read, memory, letter, keys, build, talk };
+  return { learn, listen, read, memory, letter, keys, build, monster, who, dress, talk };
 })();

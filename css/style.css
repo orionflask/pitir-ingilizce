@@ -90,7 +90,7 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 .mem-front:has(.tens) { font-size: clamp(24px, 6.2vw, 46px); padding: 2px; }
 .card-pic:has(.pic-count) { width: 100%; max-width: 320px; height: auto; font-size: min(110px, 22vw); }
 .read-pic:has(.pic-count) { font-size: 100px; width: min(300px, 80vw); height: auto; }
-.pic-letter { font-weight: 900; color: #7e57c2; font-size: .9em; text-shadow: 0 .05em 0 #4527a0; }
+.pic-letter { white-space: nowrap; letter-spacing: -.04em; font-weight: 900; color: #7e57c2; font-size: .9em; text-shadow: 0 .05em 0 #4527a0; }
 .pic-day {
   display: inline-flex; flex-direction: column; align-items: center; width: 1.1em; height: 1.2em;
   background: #fff; border: .04em solid #37474f; border-radius: .12em; overflow: hidden; font-size: 1em;
@@ -448,4 +448,24 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
   .self-row { flex-wrap: wrap; }
   .faces { width: 100%; justify-content: space-around; }
 }
+/* ---------- Kimim Ben? ---------- */
+.clues { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 640px; margin: -6px auto 16px; }
+.clue { background: #fff; border: 3px solid var(--line); border-radius: 16px; padding: 6px 12px; font-size: 19px; font-weight: 800; opacity: .12; transition: opacity .3s, transform .3s; transform: scale(.9); }
+.clue.on { opacity: 1; transform: none; border-color: #ba68c8; }
+.clue.q { color: #8e24aa; }
+
+/* ---------- Giydir ---------- */
+.dress-top { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; }
+.dress-weather { width: 84px; height: 84px; border-radius: 16px; overflow: hidden; border: 3px solid var(--line); background: #fff; flex: none; }
+.dress-weather .pic-img { width: 100%; height: 100%; object-fit: cover; }
+.dress-say { font-size: 26px; font-weight: 900; }
+.dress-stage { position: relative; width: min(300px, 70vw); aspect-ratio: 3 / 4; margin: 0 auto; border-radius: 22px; border: 4px solid var(--line);
+  background: linear-gradient(#e3f2fd, #fff 70%); box-shadow: var(--shadow); overflow: hidden; }
+.dress-stage[data-w=snowing] { background: radial-gradient(circle at 20% 20%, #fff 0 3px, transparent 4px) 0 0 / 40px 40px, linear-gradient(#cfd8dc, #eceff1); }
+.dress-stage[data-w=raining] { background: repeating-linear-gradient(105deg, transparent 0 18px, rgba(66,165,245,.25) 18px 20px), linear-gradient(#b0bec5, #e3f2fd); }
+.dress-stage[data-w=hot] { background: radial-gradient(circle at 85% 12%, #ffeb3b 0 26px, #fff59d 27px 40px, transparent 41px), linear-gradient(#bbdefb, #fffde7); }
+.dress-body { position: absolute; left: 50%; top: 17%; height: 80%; aspect-ratio: 143 / 420; transform: translateX(-50%); }
+.dress-kid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.worn { position: absolute; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); pointer-events: none; }
+
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

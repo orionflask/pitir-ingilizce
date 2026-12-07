@@ -69,7 +69,7 @@ const App = (() => {
             <span class="theme-prog"><span class="bar"><span style="width:${Math.round(100 * s.got / s.max)}%"></span></span>⭐ ${s.got} / ${s.max}</span>
           </a>`;
         }).join('')}
-        <div class="theme-card soon"><span class="theme-pic">🔒</span><span class="theme-txt"><small>Tema 3</small><b>Kişisel Hayat</b><i>Personal Life</i></span><span class="theme-prog">Yakında</span></div>
+        <div class="theme-card soon"><span class="theme-pic">🔒</span><span class="theme-txt"><small>Tema 4</small><b>Aile Hayatı</b><i>Family Life</i></span><span class="theme-prog">Yakında</span></div>
       </section>
       <section class="home-links">
         <a class="big-link" href="#/album" style="--c:#f06292">📒 Çıkartma Albümüm <b>${stickerCount()} / ${STICKERS.length}</b></a>

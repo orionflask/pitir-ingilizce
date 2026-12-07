@@ -11,6 +11,11 @@ const THEMES = [
     pages: 's. 27–42',
     topics: ['objects', 'furniture', 'colours', 'num1', 'num2', 'commands', 'abc2'],
   },
+  {
+    id: 't3', no: 3, title: 'Kişisel Hayat', en: 'Personal Life', pic: '🧒', color: '#ba68c8',
+    pages: 's. 43–58',
+    topics: ['body', 'clothes', 'weather', 'abc3'],
+  },
 ];
 
 const TOPICS = {
@@ -178,6 +183,69 @@ const TOPICS = {
       { en: 'doctor', tr: 'doktor', pic: 'img:doctor', letter: 'D' },
     ],
   },
+  // ---------- Tema 3: Kişisel Hayat ----------
+  body: {
+    title: 'Vücudumuz', en: 'Parts of the Body', pic: 'img:body_body',
+    games: ['learn', 'listen', 'memory', 'read', 'monster'],
+    items: [
+      { en: 'head', tr: 'baş', pic: 'img:body_head' },
+      { en: 'face', tr: 'yüz', pic: 'img:body_face' },
+      { en: 'hair', tr: 'saç', pic: 'img:body_hair' },
+      { en: 'eye', tr: 'göz', pic: 'img:body_eye' },
+      { en: 'ear', tr: 'kulak', pic: 'img:body_ear' },
+      { en: 'nose', tr: 'burun', pic: 'img:body_nose' },
+      { en: 'mouth', tr: 'ağız', pic: 'img:body_mouth' },
+      { en: 'arm', tr: 'kol', pic: 'img:body_arm' },
+      { en: 'hand', tr: 'el', pic: 'img:body_hand' },
+      { en: 'leg', tr: 'bacak', pic: 'img:body_leg' },
+      { en: 'body', tr: 'vücut', pic: 'img:body_body' },
+    ],
+  },
+  clothes: {
+    title: 'Giysiler', en: 'Clothes', pic: 'img:tshirt',
+    games: ['learn', 'listen', 'memory', 'read', 'who'],
+    items: [
+      { en: 'T-shirt', tr: 'tişört', pic: 'img:tshirt' },
+      { en: 'shirt', tr: 'gömlek', pic: 'img:shirt' },
+      { en: 'dress', tr: 'elbise', pic: 'img:dress' },
+      { en: 'coat', tr: 'mont, palto', pic: 'img:coat' },
+      { en: 'jacket', tr: 'ceket', pic: 'img:jacket' },
+      { en: 'hat', tr: 'şapka', pic: 'img:hat' },
+      { en: 'scarf', tr: 'atkı', pic: 'img:scarf' },
+      { en: 'gloves', tr: 'eldiven', pic: 'img:gloves' },
+      { en: 'shoes', tr: 'ayakkabı', pic: 'img:shoes' },
+      { en: 'glasses', tr: 'gözlük', pic: 'img:glasses' },
+      { en: 'umbrella', tr: 'şemsiye', pic: 'img:umbrella' },
+    ],
+  },
+  weather: {
+    title: 'Hava Durumu', en: 'How is the weather?', pic: 'img:weather_raining', phrases: true,
+    games: ['learn', 'listen', 'read', 'dress'],
+    items: [
+      { en: "It's cold.", tr: 'Hava soğuk.', pic: 'img:weather_cold' },
+      { en: "It's hot.", tr: 'Hava sıcak.', pic: 'img:weather_hot' },
+      { en: "It's raining.", tr: 'Yağmur yağıyor.', pic: 'img:weather_raining' },
+      { en: "It's snowing.", tr: 'Kar yağıyor.', pic: 'img:weather_snowing' },
+    ],
+  },
+  abc3: {
+    title: 'Harfler E–J', en: 'Letters E to J', pic: 'letter:E–J',
+    games: ['learn', 'listen', 'letter'],
+    items: [
+      { en: 'egg', tr: 'yumurta', pic: 'img:egg', letter: 'E' },
+      { en: 'elephant', tr: 'fil', pic: 'img:elephant', letter: 'E' },
+      { en: 'four', tr: 'dört', pic: 'count:4', letter: 'F' },
+      { en: 'five', tr: 'beş', pic: 'count:5', letter: 'F' },
+      { en: 'giraffe', tr: 'zürafa', pic: 'img:giraffe', letter: 'G' },
+      { en: 'glue', tr: 'yapıştırıcı', pic: 'img:glue', letter: 'G' },
+      { en: 'hair', tr: 'saç', pic: 'img:body_hair', letter: 'H' },
+      { en: 'head', tr: 'baş', pic: 'img:body_head', letter: 'H' },
+      { en: 'insect', tr: 'böcek', pic: 'img:insect', letter: 'I' },
+      { en: 'ink', tr: 'mürekkep', pic: 'img:ink', letter: 'I' },
+      { en: 'jacket', tr: 'ceket', pic: 'img:jacket', letter: 'J' },
+      { en: 'juice', tr: 'meyve suyu', pic: 'img:juice', letter: 'J' },
+    ],
+  },
 };
 
 // Konuşalım: Pıtır soruyor, çocuk cevabı seçiyor. `pic` sorunun yanında gösterilen resim.
@@ -243,7 +311,65 @@ const TALKS = {
     { q: 'Can I go to the bathroom, please?', tr: 'Tuvalete gidebilir miyim lütfen?', pic: 'img:bathroom', a: 'Yes, you can.', aTr: 'Evet, gidebilirsin.' },
     { q: 'Open your books, please!', tr: 'Kitaplarınızı açın lütfen!', pic: 'img:open_books', a: 'OK!', aTr: 'Tamam!', wrong: ['Good morning!', 'Five books.'] },
   ],
+  t3: [
+    { q: 'What is it?', tr: 'Bu ne?', pic: 'img:body_nose', a: "It's a nose.", aTr: 'Bu bir burun.', wrong: ["It's an ear.", "It's a mouth."] },
+    { q: 'What is it?', tr: 'Bu ne?', pic: 'img:body_ear', a: "It's an ear.", aTr: 'Bu bir kulak.', wrong: ["It's an eye.", "It's a nose."] },
+    { q: 'What is it?', tr: 'Bu ne?', pic: 'img:body_hand', a: "It's a hand.", aTr: 'Bu bir el.', wrong: ["It's a leg.", "It's a head."] },
+    { q: 'What is it?', tr: 'Bu ne?', pic: 'img:body_mouth', a: "It's a mouth.", aTr: 'Bu bir ağız.', wrong: ["It's a face.", "It's an arm."] },
+    { q: 'Is this a leg?', tr: 'Bu bir bacak mı?', pic: 'img:body_arm', a: "No, it isn't.", aTr: 'Hayır, değil.', wrong: ['Yes, it is.'] },
+    { q: 'Is this a leg?', tr: 'Bu bir bacak mı?', pic: 'img:body_leg', a: 'Yes, it is.', aTr: 'Evet, öyle.', wrong: ["No, it isn't."] },
+    { q: 'How many eyes have you got?', tr: 'Kaç gözün var?', pic: 'img:body_eye', a: "I've got two eyes.", aTr: 'İki gözüm var.', wrong: ["I've got four eyes.", "I've got one eye."] },
+    { q: 'How many ears have you got?', tr: 'Kaç kulağın var?', pic: 'img:body_ear', a: "I've got two ears.", aTr: 'İki kulağım var.', wrong: ["I've got six ears.", "I've got three ears."] },
+    { q: 'What have you got?', tr: 'Neyin var?', pic: 'img:body_nose', a: "I've got a nose.", aTr: 'Bir burnum var.', wrong: ["I've got a hat.", "I've got four legs."] },
+    { q: 'What is it?', tr: 'Bu ne?', pic: 'img:hat', a: "It's a hat.", aTr: 'Bu bir şapka.', wrong: ["It's a scarf.", "It's a coat."] },
+    { q: 'What is it?', tr: 'Bu ne?', pic: 'img:scarf', a: "It's a scarf.", aTr: 'Bu bir atkı.', wrong: ["It's a dress.", "It's a shirt."] },
+    { q: 'What is it?', tr: 'Bu ne?', pic: 'img:dress', a: "It's a dress.", aTr: 'Bu bir elbise.', wrong: ["It's a T-shirt.", "It's a jacket."] },
+    { q: 'Is it a coat?', tr: 'Bu bir mont mu?', pic: 'img:coat', a: 'Yes, it is.', aTr: 'Evet, öyle.', wrong: ["No, it isn't."] },
+    { q: 'Is it a shirt?', tr: 'Bu bir gömlek mi?', pic: 'img:shoes', a: "No, it isn't.", aTr: 'Hayır, değil.', wrong: ['Yes, it is.'] },
+    { q: 'What colour is the umbrella?', qSay: 'What color is the umbrella?', tr: 'Şemsiye ne renk?', pic: 'img:umbrella', a: "It's green.", aTr: 'Yeşil.', wrong: ["It's red.", "It's black."] },
+    { q: 'What colour is the coat?', qSay: 'What color is the coat?', tr: 'Mont ne renk?', pic: 'img:coat', a: "It's orange.", aTr: 'Turuncu.', wrong: ["It's blue.", "It's pink."] },
+    { q: 'What colour is the dress?', qSay: 'What color is the dress?', tr: 'Elbise ne renk?', pic: 'img:dress', a: "It's pink.", aTr: 'Pembe.', wrong: ["It's brown.", "It's green."] },
+    { q: 'What have you got?', tr: 'Neyin var?', pic: 'img:gloves', a: "I've got red gloves.", aTr: 'Kırmızı eldivenlerim var.', wrong: ["I've got blue shoes.", "I've got a green hat."] },
+    { q: 'How is the weather?', tr: 'Hava nasıl?', pic: 'img:weather_snowing', a: "It's snowing.", aTr: 'Kar yağıyor.', wrong: ["It's hot.", "It's raining."] },
+    { q: 'How is the weather?', tr: 'Hava nasıl?', pic: 'img:weather_hot', a: "It's hot.", aTr: 'Hava sıcak.', wrong: ["It's cold.", "It's snowing."] },
+    { q: 'How is the weather?', tr: 'Hava nasıl?', pic: 'img:weather_raining', a: "It's raining.", aTr: 'Yağmur yağıyor.', wrong: ["It's hot.", "It's snowing."] },
+    { q: 'How is the weather?', tr: 'Hava nasıl?', pic: 'img:weather_cold', a: "It's cold.", aTr: 'Hava soğuk.', wrong: ["It's hot.", "It's raining."] },
+    { q: "It's raining!", tr: 'Yağmur yağıyor!', pic: 'img:weather_raining', a: "It's OK. I've got an umbrella.", aTr: 'Sorun yok. Şemsiyem var.', wrong: ["I've got glasses.", "It's a dress."] },
+    { q: 'Is it hot?', tr: 'Hava sıcak mı?', pic: 'img:weather_cold', a: "No, it isn't.", aTr: 'Hayır, değil.', wrong: ['Yes, it is.'] },
+    { q: 'How old are you?', tr: 'Kaç yaşındasın?', pic: 'img:pitir', a: "I'm eight.", aTr: 'Sekiz yaşındayım.', wrong: ["I'm eighteen.", "I'm two."] },
+    { q: 'Happy birthday!', tr: 'Doğum günün kutlu olsun!', pic: 'img:birthday_cake', a: 'Thank you!', aTr: 'Teşekkür ederim!', wrong: ['Good morning!', "It's snowing."] },
+    { q: 'Has she got long hair?', tr: 'Onun uzun saçı var mı?', pic: 'img:girl', a: 'Yes, she has.', aTr: 'Evet, var.', wrong: ["No, she hasn't."] },
+    { q: 'Has he got glasses?', tr: 'Onun gözlüğü var mı?', pic: 'img:boy', a: "No, he hasn't.", aTr: 'Hayır, yok.', wrong: ['Yes, he has.'] },
+    { q: 'What day is it today?', tr: 'Bugün günlerden ne?', pic: 'day:3', a: "It's Wednesday today.", aTr: 'Bugün çarşamba.', wrong: ["It's Sunday today.", "It's Tuesday today."] },
+  ],
 };
+
+// Canavarı Bul (kitap s.54): canavar kendini anlatır, çocuk doğru canavarı seçer. `say` resimle birebir uyumlu olmalı.
+const MONSTERS = [
+  { img: 'monster_1', say: "I've got three eyes and long arms." },
+  { img: 'monster_2', say: "I've got one big eye and a big mouth." },
+  { img: 'monster_3', say: "I've got four legs and purple hair." },
+  { img: 'monster_4', say: "I've got four eyes and a small nose." },
+  { img: 'monster_5', say: "I've got big ears and long legs." },
+  { img: 'monster_6', say: "I've got four arms and a hat." },
+];
+
+// Kimim Ben? (kitap s.49): ipuçları sırayla okunur, çocuk doğru çocuğu seçer.
+const KIDS = [
+  { img: 'kid_1', clues: ["I'm a girl.", "I've got long brown hair.", "I've got glasses."] },
+  { img: 'kid_2', clues: ["I'm a girl.", "I've got long blonde hair.", "I've got a yellow T-shirt."] },
+  { img: 'kid_3', clues: ["I'm a girl.", "I've got short black hair.", "I've got a red T-shirt."] },
+  { img: 'kid_4', clues: ["I'm a boy.", "I've got brown hair.", "I've got glasses."] },
+  { img: 'kid_5', clues: ["I'm a boy.", "I've got blonde hair.", "I've got a green T-shirt."] },
+  { img: 'kid_6', clues: ["I'm a boy.", "I've got black hair.", "I've got a blue scarf."] },
+];
+
+// Giydir (kitap s.51): hava durumuna göre giysi. Konumlar oyuncu resmine göre yüzde (sol, üst, genişlik).
+const DRESS = [
+  { weather: 'snowing', say: "It's snowing!", items: ['coat', 'scarf', 'gloves', 'hat'] },
+  { weather: 'raining', say: "It's raining!", items: ['jacket', 'umbrella'] },
+  { weather: 'hot', say: "It's hot!", items: ['tshirt', 'glasses'] },
+];
 
 // Çıkartma albümü: her 5 yıldızda bir yenisi açılır
 // Dokununca İngilizce adı okunur
@@ -262,4 +388,7 @@ const GAMES = {
   letter: { title: 'Harfi Bul', icon: '🔤', desc: 'Hangi harfle başlıyor?', max: 3 },
   keys: { title: 'Kilit ve Anahtar', icon: '🔑', desc: 'İşlemi yap, anahtarı bul', max: 3 },
   build: { title: 'Sınıfımı Kur', icon: '🏫', desc: 'Duyduğun eşyayı sınıfa koy', max: 3 },
+  monster: { title: 'Canavarı Bul', icon: '👾', desc: 'Dinle, doğru canavarı seç', max: 3 },
+  who: { title: 'Kimim Ben?', icon: '🕵️', desc: 'İpuçlarını dinle, kişiyi bul', max: 3 },
+  dress: { title: 'Giydir', icon: '🧥', desc: 'Havaya göre giydir', max: 3 },
 };
