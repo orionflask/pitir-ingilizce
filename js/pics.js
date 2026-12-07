@@ -66,11 +66,11 @@ const Pics = (() => {
       const n = pic.slice(4);
       out = `<span class="pic-num" style="--h:${(n * 37) % 360}">${n}</span>`;
     } else if (pic.startsWith('count:')) {
-      // Sayı + o kadar resimli nesne (10'dan büyükse onluk sıralar)
+      // Sayı + o kadar resimli nesne (10'dan büyükse iki onluk çerçeve: 5'li sıralar)
       const n = +pic.slice(6), obj = COUNT_OBJ[(n - 1) % COUNT_OBJ.length];
       const one = `<img src="img/${obj}.webp" alt="" draggable="false">`;
       out = `<span class="pic-count${n > 10 ? ' tens' : ''}"><span class="pic-num" style="--h:${(n * 37) % 360}">${n}</span>
-        <span class="cnt-grid">${one.repeat(n)}</span></span>`;
+        <span class="cnt-grid">${n > 10 ? `<span class="ten">${one.repeat(10)}</span><span class="ten">${one.repeat(n - 10)}</span>` : one.repeat(n)}</span></span>`;
     } else if (pic.startsWith('day:')) {
       // Hafta şeridi: yedi gün yan yana, istenen gün büyük ve renkli
       const d = +pic.slice(4) - 1;
