@@ -1,0 +1,7 @@
+# Yayına gitmeyenler: kitap fotoğrafları (telif + çocuğun el yazısı), kitap özeti, notlar, geliştirme sunucusu
+kitap/
+kitap-icerik.md
+CLAUDE.md
+serve.py
+__pycache__/
+*.log

@@ -1,0 +1,227 @@
+// Kitaptan alınan içerik (2. sınıf İngilizce, Tema 1–2). Ayrıntı: kitap-icerik.md
+// Resim alanı `pic`: emoji metni, 'svg:ad' (pics.js), 'color:#hex', 'num:N', 'day:N', 'letter:X'
+const THEMES = [
+  {
+    id: 't1', no: 1, title: 'Okul Hayatı', en: 'School Life', pic: '🏫', color: '#4fc3f7',
+    pages: 's. 11–26',
+    topics: ['greet', 'places', 'people', 'days', 'abc1'],
+  },
+  {
+    id: 't2', no: 2, title: 'Sınıf Hayatı', en: 'Classroom Life', pic: '✏️', color: '#ffb74d',
+    pages: 's. 27–42',
+    topics: ['objects', 'furniture', 'colours', 'num1', 'num2', 'commands', 'abc2'],
+  },
+];
+
+const TOPICS = {
+  greet: {
+    title: 'Merhaba!', en: 'Hello!', pic: '👋', phrases: true,
+    games: ['learn', 'listen', 'read'],
+    items: [
+      { en: 'Hello!', tr: 'Merhaba!', pic: '👋' },
+      { en: 'Good morning!', tr: 'Günaydın!', pic: '🌞' },
+      { en: "What's your name?", tr: 'Adın ne?', pic: '🙂❓' },
+      { en: 'My name is Pıtır.', say: 'My name is Pitir.', tr: 'Benim adım Pıtır.', pic: '🦉' },
+      { en: 'Nice to meet you.', tr: 'Tanıştığıma memnun oldum.', pic: '🤝' },
+      { en: 'How are you?', tr: 'Nasılsın?', pic: '🤗❓' },
+      { en: "I'm fine, thank you.", tr: 'İyiyim, teşekkür ederim.', pic: '😊👍' },
+      { en: 'Excuse me!', tr: 'Affedersiniz!', pic: '🙋' },
+    ],
+  },
+  places: {
+    title: 'Okuldaki Yerler', en: 'Places at School', pic: '📚',
+    games: ['learn', 'listen', 'memory', 'read'],
+    items: [
+      { en: 'school', tr: 'okul', pic: '🏫' },
+      { en: 'classroom', tr: 'sınıf', pic: 'svg:classroom' },
+      { en: 'library', tr: 'kütüphane', pic: '📚' },
+      { en: 'canteen', tr: 'kantin', pic: '🥪' },
+      { en: "teacher's room", tr: 'öğretmenler odası', pic: '🧑‍🏫☕' },
+      { en: 'garden', tr: 'bahçe', pic: '🌳' },
+      { en: 'playground', tr: 'oyun alanı', pic: '🛝' },
+      { en: 'lunch hall', tr: 'yemekhane', pic: '🍽️' },
+      { en: 'sports hall', tr: 'spor salonu', pic: '🏀' },
+    ],
+  },
+  people: {
+    title: 'Okuldaki İnsanlar', en: 'People at School', pic: '🧑‍🏫',
+    games: ['learn', 'listen', 'memory', 'read'],
+    items: [
+      { en: 'pupil', tr: 'öğrenci', pic: '🧒🎒' },
+      { en: 'teacher', tr: 'öğretmen', pic: '🧑‍🏫' },
+      { en: 'headmaster', tr: 'müdür (erkek)', pic: '👨‍💼' },
+      { en: 'headmistress', tr: 'müdire (kadın)', pic: '👩‍💼' },
+      { en: 'friend', tr: 'arkadaş', pic: '👫' },
+      { en: 'boy', tr: 'erkek çocuk', pic: '👦' },
+      { en: 'girl', tr: 'kız çocuk', pic: '👧' },
+    ],
+  },
+  days: {
+    title: 'Haftanın Günleri', en: 'Days of the Week', pic: '📅',
+    games: ['learn', 'listen', 'memory', 'read'],
+    items: [
+      { en: 'Monday', tr: 'Pazartesi', pic: 'day:1' },
+      { en: 'Tuesday', tr: 'Salı', pic: 'day:2' },
+      { en: 'Wednesday', tr: 'Çarşamba', pic: 'day:3' },
+      { en: 'Thursday', tr: 'Perşembe', pic: 'day:4' },
+      { en: 'Friday', tr: 'Cuma', pic: 'day:5' },
+      { en: 'Saturday', tr: 'Cumartesi', pic: 'day:6' },
+      { en: 'Sunday', tr: 'Pazar', pic: 'day:7' },
+    ],
+  },
+  abc1: {
+    title: 'Harfler A–B', en: 'Letters A and B', pic: 'letter:AB',
+    games: ['learn', 'listen', 'letter'],
+    items: [
+      { en: 'apple', tr: 'elma', pic: '🍎', letter: 'A' },
+      { en: 'ant', tr: 'karınca', pic: '🐜', letter: 'A' },
+      { en: 'bear', tr: 'ayı', pic: '🐻', letter: 'B' },
+      { en: 'boy', tr: 'erkek çocuk', pic: '👦', letter: 'B' },
+      { en: 'bread', tr: 'ekmek', pic: '🍞', letter: 'B' },
+      { en: 'ball', tr: 'top', pic: '⚽', letter: 'B' },
+    ],
+  },
+  objects: {
+    title: 'Sınıf Eşyaları', en: 'Classroom Objects', pic: '🎒',
+    games: ['learn', 'listen', 'memory', 'read'],
+    items: [
+      { en: 'book', tr: 'kitap', pic: '📕' },
+      { en: 'notebook', tr: 'defter', pic: '📓' },
+      { en: 'pencil', tr: 'kurşun kalem', pic: '✏️' },
+      { en: 'coloured pencil', say: 'colored pencil', tr: 'boya kalemi', pic: 'svg:colouredPencils' },
+      { en: 'crayon', tr: 'pastel boya', pic: '🖍️' },
+      { en: 'rubber', tr: 'silgi', pic: 'svg:rubber' },
+      { en: 'sharpener', tr: 'kalemtıraş', pic: 'svg:sharpener' },
+      { en: 'pencil case', tr: 'kalem kutusu', pic: 'svg:pencilCase' },
+      { en: 'scissors', tr: 'makas', pic: '✂️' },
+      { en: 'glue', tr: 'yapıştırıcı', pic: 'svg:glue' },
+      { en: 'chalk', tr: 'tebeşir', pic: 'svg:chalk' },
+      { en: 'bag', tr: 'çanta', pic: '🎒' },
+    ],
+  },
+  furniture: {
+    title: 'Sınıfımız', en: 'Our Classroom', pic: '🪑',
+    games: ['learn', 'listen', 'memory', 'read'],
+    items: [
+      { en: 'desk', tr: 'sıra', pic: 'svg:desk' },
+      { en: 'chair', tr: 'sandalye', pic: '🪑' },
+      { en: 'table', tr: 'masa', pic: 'svg:table' },
+      { en: 'board', tr: 'yazı tahtası', pic: 'svg:board' },
+      { en: 'Smart Board', tr: 'akıllı tahta', pic: 'svg:smartBoard' },
+      { en: 'bookcase', tr: 'kitaplık', pic: 'svg:bookcase' },
+      { en: 'window', tr: 'pencere', pic: '🪟' },
+      { en: 'door', tr: 'kapı', pic: '🚪' },
+      { en: 'clock', tr: 'saat', pic: '🕒' },
+      { en: 'computer', tr: 'bilgisayar', pic: '🖥️' },
+      { en: 'tablet', tr: 'tablet', pic: '📱' },
+    ],
+  },
+  colours: {
+    title: 'Renkler', en: 'Colours', pic: '🎨',
+    games: ['learn', 'listen', 'memory', 'read'],
+    items: [
+      { en: 'red', tr: 'kırmızı', pic: 'color:#e53935' },
+      { en: 'blue', tr: 'mavi', pic: 'color:#1e88e5' },
+      { en: 'yellow', tr: 'sarı', pic: 'color:#fdd835' },
+      { en: 'green', tr: 'yeşil', pic: 'color:#43a047' },
+      { en: 'orange', tr: 'turuncu', pic: 'color:#fb8c00' },
+      { en: 'purple', tr: 'mor', pic: 'color:#8e24aa' },
+      { en: 'pink', tr: 'pembe', pic: 'color:#f48fb1' },
+      { en: 'brown', tr: 'kahverengi', pic: 'color:#795548' },
+      { en: 'black', tr: 'siyah', pic: 'color:#212121' },
+      { en: 'white', tr: 'beyaz', pic: 'color:#ffffff' },
+    ],
+  },
+  num1: {
+    title: 'Sayılar 1–10', en: 'Numbers 1–10', pic: 'num:5',
+    games: ['learn', 'listen', 'memory', 'read'],
+    items: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+      .map((en, i) => ({ en, tr: String(i + 1), pic: 'num:' + (i + 1) })),
+  },
+  num2: {
+    title: 'Sayılar 11–20', en: 'Numbers 11–20', pic: 'num:15',
+    games: ['learn', 'listen', 'memory', 'read'],
+    items: ['eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
+      .map((en, i) => ({ en, tr: String(i + 11), pic: 'num:' + (i + 11) })),
+  },
+  commands: {
+    title: 'Öğretmen Diyor Ki', en: 'Classroom Instructions', pic: '🙋', phrases: true,
+    games: ['learn', 'listen', 'read'],
+    items: [
+      { en: 'Stand up!', tr: 'Ayağa kalk!', pic: '🧍⬆️' },
+      { en: 'Sit down!', tr: 'Otur!', pic: '🪑⬇️' },
+      { en: 'Raise your hand!', tr: 'Parmak kaldır!', pic: '🙋' },
+      { en: 'Open your books!', tr: 'Kitaplarınızı açın!', pic: '📖' },
+      { en: 'Close the door!', tr: 'Kapıyı kapat!', pic: '🚪' },
+      { en: 'Point to the window!', tr: 'Pencereyi göster!', pic: '👉🪟' },
+      { en: 'Look at the board!', tr: 'Tahtaya bak!', pic: '👀', pic2: 'svg:board' },
+      { en: 'Come to the board!', tr: 'Tahtaya gel!', pic: '🚶', pic2: 'svg:board' },
+      { en: 'Look at me!', tr: 'Bana bak!', pic: '👀🧑‍🏫' },
+      { en: 'Listen, please!', tr: 'Dinle lütfen!', pic: '👂' },
+      { en: 'Repeat, please!', tr: 'Tekrar et lütfen!', pic: '🔁🗣️' },
+      { en: 'Be quiet!', tr: 'Sessiz ol!', pic: '🤫' },
+      { en: 'Pass the pencil!', tr: 'Kalemi uzat!', pic: '✏️🤲' },
+      { en: 'Draw a cat!', tr: 'Bir kedi çiz!', pic: '🖍️🐱' },
+      { en: 'Colour it, please!', say: 'Color it, please!', tr: 'Boya lütfen!', pic: '🎨' },
+      { en: 'Hurry up!', tr: 'Acele et!', pic: '🏃💨' },
+    ],
+  },
+  abc2: {
+    title: 'Harfler C–D', en: 'Letters C and D', pic: 'letter:CD',
+    games: ['learn', 'listen', 'letter'],
+    items: [
+      { en: 'cat', tr: 'kedi', pic: '🐱', letter: 'C' },
+      { en: 'cap', tr: 'şapka', pic: '🧢', letter: 'C' },
+      { en: 'car', tr: 'araba', pic: '🚗', letter: 'C' },
+      { en: 'door', tr: 'kapı', pic: '🚪', letter: 'D' },
+      { en: 'duck', tr: 'ördek', pic: '🦆', letter: 'D' },
+      { en: 'doctor', tr: 'doktor', pic: '🧑‍⚕️', letter: 'D' },
+    ],
+  },
+};
+
+// Konuşalım: Pıtır soruyor, çocuk cevabı seçiyor. `pic` sorunun yanında gösterilen resim.
+// `a` doğru cevap; `wrong` çeldiriciler (yoksa diğer soruların cevaplarından seçilir).
+const TALKS = {
+  t1: [
+    { q: 'Hello! My name is Pıtır. What\'s your name?', qSay: 'Hello! My name is Pitir. What\'s your name?', tr: 'Merhaba! Benim adım Pıtır. Senin adın ne?', pic: '🦉', a: 'My name is {name}.', aTr: 'Benim adım {name}.' },
+    { q: 'Nice to meet you.', tr: 'Tanıştığıma memnun oldum.', pic: '🤝', a: 'Nice to meet you, too.', aTr: 'Ben de memnun oldum.' },
+    { q: 'How are you?', tr: 'Nasılsın?', pic: '🤗', a: "I'm fine, thank you.", aTr: 'İyiyim, teşekkür ederim.' },
+    { q: 'What is this?', tr: 'Bu ne?', pic: '📚', a: "It's a library.", aTr: 'Bu bir kütüphane.' },
+    { q: 'What is this?', tr: 'Bu ne?', pic: '🛝', a: "It's a playground.", aTr: 'Bu bir oyun alanı.' },
+    { q: 'Is this a sports hall?', tr: 'Burası spor salonu mu?', pic: '🏀', a: 'Yes, it is.', aTr: 'Evet, öyle.', wrong: ['No, it isn\'t.'] },
+    { q: 'Is this a canteen?', tr: 'Burası kantin mi?', pic: '📚', a: 'No, it isn\'t.', aTr: 'Hayır, değil.', wrong: ['Yes, it is.'] },
+    { q: 'Who is this?', tr: 'Bu kim?', pic: '🧑‍🏫', a: 'This is a teacher.', aTr: 'Bu bir öğretmen.' },
+    { q: 'Where is the headmaster?', tr: 'Müdür nerede?', pic: '👨‍💼☕', a: "He is in the teacher's room.", aTr: 'Öğretmenler odasında.' },
+    { q: 'What day is it today?', tr: 'Bugün günlerden ne?', pic: 'day:5', a: "It's Friday today.", aTr: 'Bugün cuma.', wrong: ["It's Monday today.", "It's Sunday today."] },
+  ],
+  t2: [
+    { q: 'Good morning!', tr: 'Günaydın!', pic: '🌞', a: 'Good morning!', aTr: 'Günaydın!' },
+    { q: 'What colour is the apple?', qSay: 'What color is the apple?', tr: 'Elma ne renk?', pic: '🍎', a: "It's red.", aTr: 'Kırmızı.', wrong: ["It's blue.", "It's green."] },
+    { q: 'What colour is the frog?', qSay: 'What color is the frog?', tr: 'Kurbağa ne renk?', pic: '🐸', a: "It's green.", aTr: 'Yeşil.', wrong: ["It's pink.", "It's red."] },
+    { q: 'How many pencils?', tr: 'Kaç tane kalem?', pic: '✏️✏️✏️', a: 'Three pencils.', aTr: 'Üç kalem.', wrong: ['Five pencils.', 'Ten pencils.'] },
+    { q: 'How many books?', tr: 'Kaç tane kitap?', pic: '📕📕📕📕📕', a: 'Five books.', aTr: 'Beş kitap.', wrong: ['Two books.', 'Four books.'] },
+    { q: 'What is this?', tr: 'Bu ne?', pic: '🪑', a: "It's a chair.", aTr: 'Bu bir sandalye.', wrong: ["It's a door.", "It's a clock."] },
+    { q: 'Is it a clock?', tr: 'Bu bir saat mi?', pic: '🕒', a: 'Yes, it is.', aTr: 'Evet, öyle.', wrong: ["No, it isn't."] },
+    { q: 'Is it a book?', tr: 'Bu bir kitap mı?', pic: '✂️', a: "No, it isn't.", aTr: 'Hayır, değil.', wrong: ['Yes, it is.'] },
+    { q: 'Can I go to the bathroom, please?', tr: 'Tuvalete gidebilir miyim lütfen?', pic: '🙋🚻', a: 'Yes, you can.', aTr: 'Evet, gidebilirsin.' },
+    { q: 'Open your books, please!', tr: 'Kitaplarınızı açın lütfen!', pic: '📖', a: 'OK!', aTr: 'Tamam!', wrong: ['Good morning!', 'Five books.'] },
+  ],
+};
+
+// Çıkartma albümü: her 5 yıldızda bir yenisi açılır
+// Dokununca İngilizce adı okunur
+const STICKERS = [['🐶', 'dog'], ['🐱', 'cat'], ['🐰', 'rabbit'], ['🦊', 'fox'], ['🐼', 'panda'], ['🐨', 'koala'],
+  ['🐯', 'tiger'], ['🦁', 'lion'], ['🐮', 'cow'], ['🐷', 'pig'], ['🐸', 'frog'], ['🐵', 'monkey'],
+  ['🐧', 'penguin'], ['🐤', 'chick'], ['🦄', 'unicorn'], ['🐝', 'bee'], ['🦋', 'butterfly'], ['🐢', 'turtle'],
+  ['🐙', 'octopus'], ['🦀', 'crab'], ['🐬', 'dolphin'], ['🐳', 'whale'], ['🦖', 'dinosaur'], ['🐲', 'dragon'],
+  ['🦒', 'giraffe'], ['🦓', 'zebra'], ['🦔', 'hedgehog'], ['🦩', 'flamingo']];
+const STARS_PER_STICKER = 5;
+
+const GAMES = {
+  learn: { title: 'Tanış', icon: '👀', desc: 'Resimlere dokun, dinle', max: 1 },
+  listen: { title: 'Dinle ve Bul', icon: '👂', desc: 'Duyduğunu bul', max: 3 },
+  memory: { title: 'Hafıza', icon: '🃏', desc: 'Eşleri bul', max: 3 },
+  read: { title: 'Oku ve Bul', icon: '📖', desc: 'Doğru yazıyı seç', max: 3 },
+  letter: { title: 'Harfi Bul', icon: '🔤', desc: 'Hangi harfle başlıyor?', max: 3 },
+};

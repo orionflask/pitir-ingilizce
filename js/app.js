@@ -1,0 +1,249 @@
+// Uygulama: yönlendirme (#/yol), ekranlar, ortak yardımcılar.
+const App = (() => {
+  const main = () => document.getElementById('main');
+  let cleanup = null;
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const starRow = (n, max = 3) => '<span class="stars">' + Array.from({ length: max }, (_, i) =>
+    `<span class="star ${i < n ? 'on' : ''}">★</span>`).join('') + '</span>';
+  const childName = () => Store.settings().name || '';
+  const stickerCount = () => Math.min(STICKERS.length, Math.floor(Store.totalStars() / STARS_PER_STICKER));
+
+  function toast(msg, ms = 2600) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.classList.add('out'), ms);
+    setTimeout(() => t.remove(), ms + 400);
+  }
+
+  let warned = false;
+  function noVoice() {
+    if (warned) return;
+    warned = true;
+    toast('Bu cihazda İngilizce ses bulunamadı. Ebeveyn ekranındaki ses bölümüne bakın.', 5000);
+  }
+
+  function confetti() {
+    const box = document.createElement('div');
+    box.className = 'confetti';
+    const colors = ['#ef5350', '#ffca28', '#66bb6a', '#42a5f5', '#ab47bc', '#ff7043'];
+    for (let i = 0; i < 60; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + '%';
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = Math.random() * 0.6 + 's';
+      p.style.animationDuration = 1.6 + Math.random() * 1.4 + 's';
+      p.style.transform = `rotate(${Math.random() * 360}deg)`;
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 3600);
+  }
+
+  function updateTop() {
+    document.getElementById('topStars').textContent = Store.totalStars();
+  }
+
+  // ---------------- Ekranlar ----------------
+  const screens = {};
+
+  screens.home = el => {
+    const name = childName();
+    el.innerHTML = `
+      <section class="hello">
+        <div class="mascot bob" id="mascot">🦉</div>
+        <div class="bubble">
+          ${name ? `Merhaba <b>${esc(name)}</b>! Ben <b>Pıtır</b>. Hadi İngilizce oynayalım!`
+                 : `Merhaba! Ben <b>Pıtır</b>. Senin adın ne?
+                    <form id="nameForm" class="name-form"><input id="nameIn" maxlength="14" placeholder="Adını yaz" autocomplete="off"><button class="btn small">Tamam</button></form>`}
+        </div>
+      </section>
+      <section class="theme-list">
+        ${THEMES.map(t => {
+          const s = Store.themeStars(t);
+          return `<a class="theme-card" href="#/tema/${t.id}" style="--c:${t.color}">
+            <span class="theme-pic">${t.pic}</span>
+            <span class="theme-txt"><small>Tema ${t.no}</small><b>${t.title}</b><i>${t.en}</i></span>
+            <span class="theme-prog"><span class="bar"><span style="width:${Math.round(100 * s.got / s.max)}%"></span></span>⭐ ${s.got} / ${s.max}</span>
+          </a>`;
+        }).join('')}
+        <div class="theme-card soon"><span class="theme-pic">🔒</span><span class="theme-txt"><small>Tema 3</small><b>Kişisel Hayat</b><i>Personal Life</i></span><span class="theme-prog">Yakında</span></div>
+      </section>
+      <section class="home-links">
+        <a class="big-link" href="#/album" style="--c:#f06292">📒 Çıkartma Albümüm <b>${stickerCount()} / ${STICKERS.length}</b></a>
+      </section>`;
+    el.querySelector('#mascot').onclick = () => Speech.say(name ? `Hello, ${name}!` : 'Hello!');
+    const f = el.querySelector('#nameForm');
+    if (f) f.onsubmit = e => {
+      e.preventDefault();
+      const v = el.querySelector('#nameIn').value.trim();
+      if (!v) return;
+      Store.setSetting('name', v);
+      Speech.say(`Nice to meet you, ${v}!`);
+      render();
+    };
+  };
+
+  screens.theme = (el, [id]) => {
+    const t = THEMES.find(x => x.id === id);
+    if (!t) return go('#/');
+    const talkStars = Store.stars('talk:' + t.id);
+    el.innerHTML = `
+      <h1 class="page-title" style="--c:${t.color}"><span>${t.pic}</span> Tema ${t.no}: ${t.title} <small>${t.en}</small></h1>
+      <div class="topic-grid">
+        ${t.topics.map(tid => {
+          const tp = TOPICS[tid], s = Store.topicStars(tid);
+          return `<a class="topic-card ${s.got === s.max ? 'done' : ''}" href="#/konu/${tid}">
+            <span class="topic-pic">${Pics.html(tp.pic)}</span>
+            <b>${tp.title}</b><i>${tp.en}</i>
+            <span class="topic-stars">⭐ ${s.got} / ${s.max}</span>
+          </a>`;
+        }).join('')}
+        <a class="topic-card talk ${talkStars === 3 ? 'done' : ''}" href="#/konus/${t.id}">
+          <span class="topic-pic"><span class="pic-emoji">🦉💬</span></span>
+          <b>Konuşalım</b><i>Let's talk!</i>
+          <span class="topic-stars">${starRow(talkStars)}</span>
+        </a>
+      </div>`;
+  };
+
+  screens.topic = (el, [id]) => {
+    const tp = TOPICS[id];
+    if (!tp) return go('#/');
+    const theme = THEMES.find(t => t.topics.includes(id));
+    el.innerHTML = `
+      <h1 class="page-title" style="--c:${theme.color}"><span class="title-pic">${Pics.html(tp.pic)}</span> ${tp.title} <small>${tp.en}</small></h1>
+      <div class="game-list">
+        ${tp.games.map((g, i) => {
+          const G = GAMES[g], s = Store.stars(id + ':' + g);
+          return `<a class="game-card" href="#/oyun/${id}/${g}" style="--i:${i}">
+            <span class="game-icon">${G.icon}</span>
+            <span class="game-txt"><b>${G.title}</b><i>${G.desc}</i></span>
+            ${starRow(s, G.max)}
+          </a>`;
+        }).join('')}
+      </div>
+      <p class="hint">İpucu: Önce <b>Tanış</b> ile kelimeleri dinle, sonra oyunlara geç!</p>`;
+  };
+
+  screens.game = (el, [topicId, gameId]) => {
+    const tp = TOPICS[topicId];
+    if (!tp || !Games[gameId]) return go('#/');
+    el.innerHTML = '<div class="game"></div>';
+    return Games[gameId](el.firstChild, tp, stars => finish(topicId + ':' + gameId, stars, GAMES[gameId].max, '#/konu/' + topicId, location.hash));
+  };
+
+  screens.talk = (el, [themeId]) => {
+    const t = THEMES.find(x => x.id === themeId);
+    if (!t) return go('#/');
+    el.innerHTML = '<div class="game"></div>';
+    return Games.talk(el.firstChild, t, stars => finish('talk:' + t.id, stars, 3, '#/tema/' + t.id, location.hash));
+  };
+
+  // Oyun sonu: yıldızları kaydet, kutla, yeni çıkartma varsa göster
+  function finish(key, stars, max, backHash, againHash) {
+    const before = stickerCount();
+    Store.saveStars(key, stars);
+    const after = stickerCount();
+    updateTop();
+    const el = main();
+    const words = ['Well done!', 'Great job!', 'Super!', 'Excellent!', 'Fantastic!'];
+    const word = stars >= max ? words[Math.floor(Math.random() * words.length)] : stars >= 2 ? 'Good job!' : 'Keep going!';
+    const tr = { 'Well done!': 'Aferin!', 'Great job!': 'Harika iş!', 'Super!': 'Süper!', 'Excellent!': 'Mükemmel!', 'Fantastic!': 'Fantastik!', 'Good job!': 'İyi iş!', 'Keep going!': 'Devam et!' }[word];
+    el.innerHTML = `
+      <section class="result">
+        <div class="mascot big jump">🦉</div>
+        <h2>${word}</h2><p class="tr">${tr}</p>
+        <div class="result-stars">${Array.from({ length: max }, (_, i) => `<span class="star big ${i < stars ? 'on pop' : ''}" style="animation-delay:${0.2 + i * 0.25}s">★</span>`).join('')}</div>
+        ${after > before ? `<div class="new-sticker"><span>${STICKERS[after - 1][0]}</span><b>Yeni çıkartma kazandın!</b></div>` : ''}
+        <div class="result-btns">
+          <a class="btn" href="${againHash}" id="again">🔁 Tekrar</a>
+          <a class="btn primary" href="${backHash}">➡️ Devam</a>
+        </div>
+      </section>`;
+    el.querySelector('#again').onclick = e => { e.preventDefault(); render(); };
+    Sfx.play(after > before ? 'sticker' : 'win');
+    if (stars >= 2) confetti();
+    setTimeout(() => Speech.say(word), 300);
+  }
+
+  screens.album = el => {
+    const n = stickerCount(), total = Store.totalStars();
+    const next = (n + 1) * STARS_PER_STICKER - total;
+    el.innerHTML = `
+      <h1 class="page-title" style="--c:#f06292"><span>📒</span> Çıkartma Albümüm <small>${n} / ${STICKERS.length}</small></h1>
+      <p class="hint">${n < STICKERS.length ? `Her <b>${STARS_PER_STICKER} yıldızda</b> yeni bir çıkartma! Sıradaki için <b>${next} yıldız</b> daha topla.` : 'Bütün çıkartmaları topladın! 🎉'} Çıkartmaya dokun, İngilizce adını duy.</p>
+      <div class="album">
+        ${STICKERS.map(([e, en], i) => i < n
+          ? `<button class="sticker" data-en="${en}" style="--r:${(i * 47) % 13 - 6}deg"><span>${e}</span><small>${en}</small></button>`
+          : `<div class="sticker locked"><span>?</span><small>⭐ ${(i + 1) * STARS_PER_STICKER}</small></div>`).join('')}
+      </div>`;
+    el.querySelectorAll('.sticker[data-en]').forEach(b => b.onclick = () => {
+      b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
+      Speech.say(b.dataset.en);
+    });
+  };
+
+  // Ebeveyn ekranı: basit çarpma sorusuyla korunur
+  screens.parent = el => {
+    if (sessionStorage.getItem('cocuk.parentOk') !== '1') {
+      const a = 3 + Math.floor(Math.random() * 7), b = 3 + Math.floor(Math.random() * 7);
+      el.innerHTML = `
+        <section class="gate">
+          <h1>👨‍👩‍👦 Ebeveyn bölümü</h1>
+          <p>Devam etmek için işlemi çözün:</p>
+          <form id="gate"><b>${a} × ${b} =</b> <input id="gateIn" inputmode="numeric" autocomplete="off"> <button class="btn small">Gir</button></form>
+          <a href="#/" class="back-link">← Geri dön</a>
+        </section>`;
+      el.querySelector('#gateIn').focus();
+      el.querySelector('#gate').onsubmit = e => {
+        e.preventDefault();
+        if (+el.querySelector('#gateIn').value === a * b) { sessionStorage.setItem('cocuk.parentOk', '1'); render(); }
+        else { toast('Yanlış cevap.'); go('#/'); }
+      };
+      return;
+    }
+    Parent.render(el);
+  };
+
+  // ---------------- Yönlendirme ----------------
+  const ROUTES = { '': 'home', tema: 'theme', konu: 'topic', oyun: 'game', konus: 'talk', album: 'album', ebeveyn: 'parent' };
+
+  function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+
+  function render() {
+    if (cleanup) { try { cleanup(); } catch (e) { /* */ } cleanup = null; }
+    Speech.stop();
+    const parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+    const name = ROUTES[parts[0]] || 'home';
+    const el = main();
+    el.className = 'main screen-' + name;
+    el.scrollTop = 0; window.scrollTo(0, 0);
+    document.getElementById('homeBtn').hidden = name === 'home';
+    const back = document.getElementById('backBtn');
+    const backTo = { theme: '#/', topic: null, game: null, talk: null, album: '#/', parent: '#/' }[name];
+    back.hidden = name === 'home';
+    back.onclick = () => {
+      if (name === 'topic') { const th = THEMES.find(t => t.topics.includes(parts[1])); return go('#/tema/' + (th ? th.id : '')); }
+      if (name === 'game') return go('#/konu/' + parts[1]);
+      if (name === 'talk') return go('#/tema/' + parts[1]);
+      go(backTo || '#/');
+    };
+    const r = screens[name](el, parts.slice(1));
+    if (typeof r === 'function') cleanup = r;
+    updateTop();
+  }
+
+  function init() {
+    window.addEventListener('hashchange', render);
+    document.getElementById('homeBtn').onclick = () => go('#/');
+    render();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  }
+
+  return { init, go, render, toast, noVoice, confetti, esc, starRow, updateTop };
+})();
