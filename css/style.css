@@ -513,16 +513,23 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 /* ---------- Şarkı ---------- */
 .topic-card.song { border-color: #ff7043; }
 .song { max-width: 640px; margin: 0 auto; text-align: center; }
-.song-pic { height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-.song-pic .pic-img, .song-pic img { max-height: 140px; width: auto; border-radius: 16px; }
-.song-pic .pic-emoji { font-size: 90px; }
-.song-pic b { font-size: 20px; color: #1565c0; }
+.song-pic { --s: 130px; height: 175px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.song-pic[data-n="2"] { --s: 115px; }
+.song-pic[data-n="3"] { --s: 88px; }
+.song-pic[data-n="4"] { --s: 70px; }
+.song-pic-item { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.song-pic-box { width: var(--s); height: var(--s); display: flex; align-items: center; justify-content: center; font-size: calc(var(--s) * .6); }
+.song-pic-box > * { max-width: 100%; max-height: 100%; }
+.song-pic-box .pic-img, .song-pic-box svg { width: 100%; height: 100%; }
+.song-pic > .pic-emoji { font-size: 90px; }
+.song-pic b { font-size: 17px; color: #1565c0; white-space: nowrap; }
+.song-pic[data-n="4"] b { font-size: 14px; }
 .song-pic.pop { animation: songPop .4s ease; }
 @keyframes songPop { from { transform: scale(.85); opacity: .4; } to { transform: scale(1); opacity: 1; } }
 .song-ctrl { display: flex; align-items: center; gap: 14px; margin: 8px 0 14px; }
 .song-bar { flex: 1; height: 14px; background: #f1ead8; border-radius: 99px; overflow: hidden; cursor: pointer; }
 .song-bar span { display: block; height: 100%; width: 0; background: #ff7043; border-radius: 99px; }
-.song-lines { list-style: none; padding: 0; margin: 0; max-height: 46vh; overflow-y: auto; background: #fff; border-radius: var(--r); box-shadow: var(--shadow); padding: 10px 8px; }
+.song-lines { position: relative; list-style: none; padding: 0; margin: 0; max-height: max(190px, calc(100dvh - 500px)); overflow-y: auto; background: #fff; border-radius: var(--r); box-shadow: var(--shadow); padding: 10px 8px; }
 .song-lines li { font-size: 20px; font-weight: 700; color: #90a4ae; padding: 7px 10px; border-radius: 12px; cursor: pointer; transition: color .2s, background .2s, transform .2s; }
 .song-lines li.past { color: #b0bec5; }
 .song-lines li.on { color: var(--ink); background: #fff3e0; transform: scale(1.04); font-size: 23px; }

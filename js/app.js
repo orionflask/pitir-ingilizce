@@ -205,14 +205,24 @@ const App = (() => {
   screens.song = (el, [id]) => {
     const t = THEMES.find(x => x.id === id), song = SONGS[id];
     if (!t || !song) return go('#/');
-    // Satırdaki ilk tanıdık kelimenin resmi (temanın kelimelerinden)
+    // Satırda geçen tema kelimelerinin resimleri (en çok 4, satırdaki sırayla; "pencil case" varken "pencil" ayrıca sayılmaz)
     const words = t.topics.flatMap(tid => TOPICS[tid].items)
-      .filter(it => !/[.!?]/.test(it.en) && /^img:/.test(it.pic))
-      .map(it => ({ re: new RegExp('\\b' + it.en.toLowerCase().replace(/[-]/g, '.') + 's?\\b'), pic: it.pic, en: it.en }))
-      .sort((a, b) => b.en.length - a.en.length);
-    const picOf = line => { const l = line.toLowerCase(); let best = null;
-      for (const w of words) { const m = l.match(w.re); if (m && (!best || m.index < best.i)) best = { i: m.index, w }; }
-      return best && best.w; };
+      .map(it => ({ key: it.en.replace(/[.!?,]/g, '').trim().toLowerCase(), pic: it.pic, en: it.en.replace(/[.,]$/, '') }))
+      .filter(w => w.key.length > 1)
+      .map(w => ({ ...w, re: new RegExp('\\b' + w.key.replace(/[-]/g, '.') + 's?\\b', 'g') }))
+      .sort((a, b) => b.key.length - a.key.length);
+    const picsOf = line => {
+      const l = line.toLowerCase().replace(/[.!?,]/g, ''), used = [], found = [];
+      for (const w of words) {
+        for (const m of l.matchAll(w.re)) {
+          const a = m.index, b = a + m[0].length;
+          if (used.some(([x, y]) => a < y && b > x)) continue;
+          used.push([a, b]);
+          if (!found.some(f => f.w.pic === w.pic)) found.push({ i: a, w });
+        }
+      }
+      return found.sort((x, y) => x.i - y.i).slice(0, 4).map(f => f.w);
+    };
     el.innerHTML = `
       <h1 class="page-title" style="--c:${t.color}"><span>🎵</span> ${song.title} <small>Tema ${t.no} şarkısı</small></h1>
       <div class="song">
@@ -233,9 +243,16 @@ const App = (() => {
       cur = i;
       lis.forEach((li, k) => { li.classList.toggle('on', k === i); li.classList.toggle('past', k < i); });
       if (i >= 0) {
-        lis[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
-        const w = picOf(song.lines[i].text);
-        if (w && w.pic !== curPic) { curPic = w.pic; pic.innerHTML = Pics.html(w.pic) + `<b>${esc(w.en)}</b>`; pic.classList.remove('pop'); void pic.offsetWidth; pic.classList.add('pop'); }
+        // Yalnız söz kutusu kaysın; sayfa (resim, düğme) yerinde kalsın
+        const box = lis[i].parentElement;
+        box.scrollTo({ top: lis[i].offsetTop - box.clientHeight / 2 + lis[i].offsetHeight / 2, behavior: 'smooth' });
+        const ws = picsOf(song.lines[i].text), key = ws.map(w => w.pic).join('|');
+        if (ws.length && key !== curPic) {
+          curPic = key;
+          pic.dataset.n = ws.length;
+          pic.innerHTML = ws.map(w => `<span class="song-pic-item"><span class="song-pic-box">${Pics.html(w.pic)}</span><b>${esc(w.en)}</b></span>`).join('');
+          pic.classList.remove('pop'); void pic.offsetWidth; pic.classList.add('pop');
+        }
       }
     };
     audio.ontimeupdate = () => {
