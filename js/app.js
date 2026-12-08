@@ -73,6 +73,7 @@ const App = (() => {
       </section>
       <section class="home-links">
         <a class="big-link" href="#/album" style="--c:#f06292">📒 Çıkartma Albümüm <b>${stickerCount()} / ${STICKERS.length}</b></a>
+        <a class="big-link" href="#/arkadas" style="--c:#26a69a">👫 Arkadaşlarım <b>➜</b></a>
       </section>`;
     el.querySelector('#mascot').onclick = () => Speech.say(name ? `Hello, ${name}!` : 'Hello!');
     const f = el.querySelector('#nameForm');
@@ -199,6 +200,7 @@ const App = (() => {
   function finish(key, stars, max, backHash, againHash) {
     const before = stickerCount();
     Store.saveStars(key, stars);
+    Friends.sync();
     const after = stickerCount();
     updateTop();
     const el = main();
@@ -239,6 +241,8 @@ const App = (() => {
     });
   };
 
+  screens.friends = el => { Friends.render(el); };
+
   // Ebeveyn ekranı: basit çarpma sorusuyla korunur
   screens.parent = el => {
     if (sessionStorage.getItem('cocuk.parentOk') !== '1') {
@@ -262,7 +266,7 @@ const App = (() => {
   };
 
   // ---------------- Yönlendirme ----------------
-  const ROUTES = { '': 'home', tema: 'theme', konu: 'topic', oyun: 'game', konus: 'talk', nasil: 'self', album: 'album', ebeveyn: 'parent' };
+  const ROUTES = { '': 'home', tema: 'theme', konu: 'topic', oyun: 'game', konus: 'talk', nasil: 'self', album: 'album', arkadas: 'friends', ebeveyn: 'parent' };
 
   const partsOf = hash => (hash || '').replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const isHome = hash => (ROUTES[partsOf(hash)[0]] || 'home') === 'home';
