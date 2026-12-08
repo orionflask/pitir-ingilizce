@@ -58,7 +58,7 @@ const Store = (() => {
   const selfRate = id => (get('self', {})[id] || {}).v || 0;
   function setSelfRate(id, v) { const all = get('self', {}); all[id] = { v, d: today() }; set('self', all); }
 
-  const settings = () => Object.assign({ name: '', rate: 0.8, sfx: true, showTr: true, voice: '', stepped: true }, get('settings', {}));
+  const settings = () => Object.assign({ name: '', rate: 0.8, sfx: true, showTr: true, voice: '', narrator: 'libby', stepped: true }, get('settings', {}));
   const setSetting = (k, v) => { const s = settings(); s[k] = v; set('settings', s); };
 
   // ---- Aşamalı ilerleme: bir şey bitmeden sonrakine geçilmez (ebeveyn ayarından kapatılabilir) ----

@@ -1,4 +1,4 @@
-// Sesli okuma: tarayıcının İngilizce sesi (İngiliz aksanı önce, doğal sesler öncelikli).
+// Sesli okuma: kayıtlı anlatıcı sesi (Libby/Ryan), yoksa tarayıcının İngilizce sesi (İngiliz aksanı önce, doğal sesler öncelikli).
 // İngilizce ses yoksa tek kelimeler için sözlükteki gerçek kayıt denenir. İngilizce metin asla Türkçe sesle okunmaz.
 const Speech = (() => {
   const synth = window.speechSynthesis || null;
@@ -28,9 +28,33 @@ const Speech = (() => {
     return (want && voices.find(v => v.name === want)) || voices.slice().sort((a, b) => score(b) - score(a))[0] || null;
   }
 
+  let seq = 0; // her yeni say()/stop() öncekini iptal eder
   function stop() {
+    seq++;
     if (synth) synth.cancel();
     if (audio) { audio.pause(); audio = null; }
+  }
+
+  // ---- Kayıtlı anlatıcı sesi (Libby / Ryan): audio/<ses>/<anahtar>.mp3, tools/voices.py üretir ----
+  const NARRATORS = { libby: 'Libby (kadın)', ryan: 'Ryan (erkek)' };
+  const narrator = () => { const n = Store.settings().narrator || 'libby'; return NARRATORS[n] ? n : null; };
+  function clipKey(text) {
+    let h = 0x811c9dc5;
+    for (const b of new TextEncoder().encode(text.trim().replace(/\s+/g, ' '))) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, '0');
+  }
+  const hasClip = t => typeof VOICE_CLIPS !== 'undefined' && VOICE_CLIPS.has(clipKey(t));
+  function playClip(text, opts, nar) {
+    return new Promise(resolve => {
+      const a = audio = new Audio(`audio/${nar}/${clipKey(text)}.mp3`);
+      a.playbackRate = opts.slow ? 0.7 : Math.max(0.6, 1 + (Store.settings().rate - 0.8));
+      let done = false;
+      const fin = ok => { if (!done) { done = true; resolve(ok); } };
+      a.onended = () => fin(true);
+      a.onpause = () => fin(true);
+      a.onerror = () => fin(false); // ör. çevrimdışı ve önbellekte yok
+      a.play().catch(() => fin(false));
+    });
   }
 
   async function recording(word) {
@@ -50,9 +74,28 @@ const Speech = (() => {
     return url;
   }
 
-  // Metni okur; bittiğinde çözülür
+  // Metni okur; bittiğinde çözülür. Önce kayıtlı anlatıcı sesi; metnin tamamı kayıtlı değilse
+  // cümle cümle (kayıtlı olanlar kayıttan, diğerleri cihaz sesiyle), hiç kayıt yoksa cihaz sesi.
   async function say(text, opts = {}) {
     stop();
+    const my = seq, nar = narrator();
+    if (nar) {
+      const parts = hasClip(text) ? [text] : text.split(/(?<=[.!?])\s+/).filter(Boolean);
+      if (parts.some(hasClip)) {
+        for (const p of parts) {
+          if (my !== seq) return false;
+          const ok = hasClip(p) && await playClip(p, opts, nar);
+          if (my !== seq) return false;
+          if (!ok) await device(p, opts);
+        }
+        return true;
+      }
+    }
+    return device(text, opts);
+  }
+
+  // Cihazın kendi İngilizce sesi (yedek)
+  async function device(text, opts = {}) {
     await ready;
     if (voices.length) {
       return new Promise(resolve => {
@@ -83,7 +126,7 @@ const Speech = (() => {
     return false;
   }
 
-  return { ready, say, stop, voices: () => voices, pick, has: () => voices.length > 0 };
+  return { ready, say, stop, voices: () => voices, pick, has: () => voices.length > 0, NARRATORS, narrator, device };
 })();
 
 // Küçük ses efektleri (dosya yok, Web Audio ile üretiliyor)

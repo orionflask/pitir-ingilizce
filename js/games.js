@@ -602,5 +602,36 @@ const Games = (() => {
     round();
   }
 
-  return { learn, listen, read, memory, letter, keys, build, monster, who, dress, talk };
+  // Kayıtlı sesler için: uygulamanın okuyabileceği tüm sabit metinler (tools/voices.py kullanır).
+  // Yeni bir Speech.say metni eklenince buraya da ekle; ad gibi değişken metinler cihaz sesiyle okunur.
+  function voiceTexts() {
+    const out = new Set();
+    const add = s => { if (s) out.add(s); };
+    Object.values(TOPICS).forEach(tp => { add(tp.en); tp.items.forEach(it => { add(sayOf(it)); add(it.en); }); });
+    NUM_WORDS.forEach(add);
+    LOCK_SUMS.forEach(([a, b]) => { add(`${NUM_WORDS[a]} plus ${NUM_WORDS[b]}?`); add(`${NUM_WORDS[a]} plus ${NUM_WORDS[b]} is ${NUM_WORDS[a + b]}.`); });
+    BUILD.forEach(([en]) => { add(`It's a ${en}.`); add(`The ${en}, please!`); });
+    add('This is my classroom!');
+    MONSTERS.forEach(m => add(m.say));
+    KIDS.forEach(k => k.clues.forEach(add));
+    add('Who am I?'); add("Yes! That's me!");
+    DRESS.forEach(s => add(s.say));
+    Object.entries(DRESS_EN).forEach(([k, en]) => {
+      add(en);
+      add(k === 'umbrella' ? 'Take your umbrella!' : `Put on your ${en}!`);
+      add(k === 'umbrella' ? "I've got an umbrella." : `I've got a ${en}.`.replace('a gloves', 'gloves').replace('a glasses', 'glasses'));
+    });
+    Object.values(TALKS).forEach(list => list.forEach(q => {
+      add(q.qSay || q.q);
+      add(q.a.replace(/\{name\}/g, 'Tom'));
+      (q.wrong || []).forEach(add);
+    }));
+    STICKERS.forEach(([, en]) => add(en));
+    // app.js / parent.js
+    ['Hello!', 'What about you?', 'Well done!', 'Great job!', 'Super!', 'Excellent!', 'Fantastic!', 'Good job!', 'Keep going!',
+      'Hello! How are you?', 'Hello! I am Ollie.', 'Hello! What colour is the pencil? It is red.'].forEach(add);
+    return [...out];
+  }
+
+  return { learn, listen, read, memory, letter, keys, build, monster, who, dress, talk, voiceTexts };
 })();

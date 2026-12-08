@@ -69,7 +69,12 @@ const Parent = (() => {
         <label class="row">Türkçe anlamları göster <input type="checkbox" id="setTr" ${s.showTr ? 'checked' : ''}></label>
         <label class="row">Oyun sesleri <input type="checkbox" id="setSfx" ${s.sfx ? 'checked' : ''}></label>
         <label class="row">Aşamalı ilerleme (bir konu/oyun bitmeden sonraki açılmaz) <input type="checkbox" id="setStep" ${s.stepped ? 'checked' : ''}></label>
-        ${voices.length ? `<label class="row">İngilizce ses
+        <label class="row">Anlatıcı sesi
+          <span><select id="setNarr">
+            ${Object.entries(Speech.NARRATORS).map(([k, l]) => `<option value="${k}" ${(s.narrator || 'libby') === k ? 'selected' : ''}>${l}</option>`).join('')}
+            <option value="device" ${s.narrator === 'device' ? 'selected' : ''}>Cihazın kendi sesi</option>
+          </select> <button class="btn small" id="testNarr">Dene</button></span></label>
+        ${voices.length ? `<label class="row">Cihaz sesi (kayıtta olmayan cümleler için)
           <select id="setVoice"><option value="">Otomatik (${App.esc((Speech.pick() || {}).name || '')})</option>
             ${voices.map(v => `<option ${s.voice === v.name ? 'selected' : ''}>${App.esc(v.name)}</option>`).join('')}
           </select> <button class="btn small" id="testVoice">Dene</button></label>`
@@ -93,10 +98,12 @@ const Parent = (() => {
     el.querySelector('#setTr').onchange = e => s2('showTr', e.target.checked);
     el.querySelector('#setSfx').onchange = e => s2('sfx', e.target.checked);
     el.querySelector('#setStep').onchange = e => s2('stepped', e.target.checked);
+    el.querySelector('#setNarr').onchange = e => { s2('narrator', e.target.value); Speech.say('Hello! I am Ollie.'); };
+    el.querySelector('#testNarr').onclick = e => { e.preventDefault(); Speech.say('Hello! What colour is the pencil? It is red.'); };
     const v = el.querySelector('#setVoice');
     if (v) {
-      v.onchange = e => { s2('voice', e.target.value); Speech.say('Hello! I am Ollie.'); };
-      el.querySelector('#testVoice').onclick = e => { e.preventDefault(); Speech.say('Hello! What colour is the pencil? It is red.'); };
+      v.onchange = e => { s2('voice', e.target.value); Speech.stop(); Speech.device('Hello! I am Ollie.'); };
+      el.querySelector('#testVoice').onclick = e => { e.preventDefault(); Speech.stop(); Speech.device('Hello! What colour is the pencil? It is red.'); };
     }
     Friends.parentPanel(el.querySelector('#frPanel'));
     el.querySelectorAll('.chip').forEach(c => c.onclick = () => Speech.say(c.dataset.en));
