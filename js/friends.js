@@ -214,5 +214,54 @@ const Friends = (() => {
     catch (e) { App.toast('Olmadı. İnterneti kontrol et.'); }
   }
 
-  return { render, sync, joined };
+  // ---------- Ebeveyn ekranı: ad değiştirme, arkadaş silme ----------
+  async function parentPanel(box) {
+    const me = joined();
+    if (!me) {
+      box.innerHTML = '<p class="note">Çocuk henüz "Arkadaşlarım" bölümüne katılmadı.</p>';
+      return;
+    }
+    box.innerHTML = `
+      <form id="frName" class="row">Arkadaşlarının gördüğü ad
+        <span><input id="frNameIn" value="${esc(me.name)}" maxlength="40" autocomplete="off"> <button class="btn small">Kaydet</button></span>
+      </form>
+      <div id="frList"><p class="note">Arkadaşlar yükleniyor… ⏳</p></div>`;
+    box.querySelector('#frName').onsubmit = async e => {
+      e.preventDefault();
+      const v = cleanName(box.querySelector('#frNameIn').value);
+      if (v.split(' ').length < 2) return App.toast('Ad ve soyad yazın.');
+      localStorage.setItem(KEY, JSON.stringify({ ...me, name: v }));
+      me.name = v;
+      await sync();
+      App.toast(ready ? 'Ad değiştirildi' : 'Kaydedildi; internet gelince güncellenecek');
+    };
+    const list = box.querySelector('#frList');
+    let friends;
+    try {
+      await connect();
+      const fr = await db.collection('friendships').where('members', 'array-contains', uid).get();
+      friends = await Promise.all(fr.docs.map(async d => {
+        const other = d.data().members.find(m => m !== uid);
+        const p = await db.collection('profiles').doc(other).get().catch(() => null);
+        return { ref: d.ref, name: p && p.exists ? p.data().name : '(silinmiş hesap)' };
+      }));
+    } catch (e) { list.innerHTML = '<p class="note">Arkadaş listesi için internet gerekli.</p>'; return; }
+    if (!list.isConnected) return;
+    if (!friends.length) { list.innerHTML = '<p class="note">Henüz arkadaşı yok.</p>'; return; }
+    list.innerHTML = `<div class="fr-plist">${friends.map((f, i) => `
+      <div class="row"><span>👫 ${esc(f.name)}</span><button class="btn danger small" data-del="${i}">Arkadaşlıktan çıkar</button></div>`).join('')}</div>
+      <p class="note">Çıkarılan arkadaş, çocuğunuzun yıldızlarını artık göremez; isterse yeniden istek gönderebilir.</p>`;
+    list.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      const f = friends[+b.dataset.del];
+      if (!confirm(`${f.name} arkadaş listesinden çıkarılsın mı?`)) return;
+      b.disabled = true;
+      try {
+        await f.ref.delete(); b.closest('.row').remove(); App.toast('Arkadaşlıktan çıkarıldı');
+        if (!list.querySelector('[data-del]')) list.innerHTML = '<p class="note">Henüz arkadaşı yok.</p>';
+      }
+      catch (e) { b.disabled = false; App.toast('Olmadı. İnterneti kontrol edin.'); }
+    });
+  }
+
+  return { render, sync, joined, parentPanel };
 })();

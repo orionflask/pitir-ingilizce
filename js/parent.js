@@ -77,8 +77,13 @@ const Parent = (() => {
       </section>
 
       <section class="panel">
+        <h2>Arkadaşlar (çevrimiçi)</h2>
+        <div id="frPanel"></div>
+      </section>
+
+      <section class="panel">
         <h2>Bilgi</h2>
-        <p class="note">İçerik oğlunuzun okul kitabından (2. sınıf, Tema 1–2) alındı. Kitap İngiliz İngilizcesi kullandığı için uygulama da İngiliz yazımı (colour, rubber) ve mümkünse İngiliz aksanlı ses kullanır. İlerleme yalnız bu cihazda saklanır.</p>
+        <p class="note">İçerik oğlunuzun okul kitabından (2. sınıf, Tema 1–3) alındı. Kitap İngiliz İngilizcesi kullandığı için uygulama da İngiliz yazımı (colour, rubber) ve mümkünse İngiliz aksanlı ses kullanır. İlerleme yalnız bu cihazda saklanır.</p>
         <button class="btn danger" id="reset">İlerlemeyi sıfırla</button>
       </section>`;
 
@@ -93,6 +98,7 @@ const Parent = (() => {
       v.onchange = e => { s2('voice', e.target.value); Speech.say('Hello! I am Ollie.'); };
       el.querySelector('#testVoice').onclick = e => { e.preventDefault(); Speech.say('Hello! What colour is the pencil? It is red.'); };
     }
+    Friends.parentPanel(el.querySelector('#frPanel'));
     el.querySelectorAll('.chip').forEach(c => c.onclick = () => Speech.say(c.dataset.en));
     el.querySelector('#reset').onclick = () => {
       if (confirm('Tüm yıldızlar, çıkartmalar ve kelime istatistikleri silinecek. Emin misiniz?')) {
