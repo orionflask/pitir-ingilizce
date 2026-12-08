@@ -255,7 +255,7 @@ const App = (() => {
       const r = e.currentTarget.getBoundingClientRect();
       if (audio.duration) audio.currentTime = audio.duration * (e.clientX - r.left) / r.width;
     };
-    return () => { audio.pause(); audio.src = ''; };
+    return () => { audio.onerror = audio.ontimeupdate = null; audio.pause(); audio.removeAttribute('src'); audio.load(); };
   };
 
   // Oyun sonu: yıldızları kaydet, kutla, yeni çıkartma varsa göster
