@@ -120,6 +120,11 @@ const App = (() => {
           <b>Konuşalım</b><i>Let's talk!</i>
           <span class="topic-stars">${talkLock ? '🔒 Kilitli' : starRow(talkStars)}</span>
         </a>
+        ${SONGS[t.id] ? `<a class="topic-card song" href="#/sarki/${t.id}">
+          <span class="topic-pic"><span class="pic-emoji">🎵</span></span>
+          <b>Şarkı</b><i>${SONGS[t.id].title}</i>
+          <span class="topic-stars">Dinle ve söyle!</span>
+        </a>` : ''}
         <a class="topic-card self ${lockCls(selfLock)}" href="#/nasil/${t.id}" ${lockAttr(selfLock)}>
           <span class="topic-pic"><span class="pic-emoji multi">😊🤔</span></span>
           <b>Nasıl gidiyor?</b><i>What about you?</i>
@@ -196,6 +201,63 @@ const App = (() => {
     return Games.talk(el.firstChild, t, stars => finish('talk:' + t.id, stars, 3, '#/tema/' + t.id, location.hash));
   };
 
+  // Tema şarkısı: çalar + satır satır sözler (karaoke) + satırdaki kelimenin resmi
+  screens.song = (el, [id]) => {
+    const t = THEMES.find(x => x.id === id), song = SONGS[id];
+    if (!t || !song) return go('#/');
+    // Satırdaki ilk tanıdık kelimenin resmi (temanın kelimelerinden)
+    const words = t.topics.flatMap(tid => TOPICS[tid].items)
+      .filter(it => !/[.!?]/.test(it.en) && /^img:/.test(it.pic))
+      .map(it => ({ re: new RegExp('\\b' + it.en.toLowerCase().replace(/[-]/g, '.') + 's?\\b'), pic: it.pic, en: it.en }))
+      .sort((a, b) => b.en.length - a.en.length);
+    const picOf = line => { const l = line.toLowerCase(); let best = null;
+      for (const w of words) { const m = l.match(w.re); if (m && (!best || m.index < best.i)) best = { i: m.index, w }; }
+      return best && best.w; };
+    el.innerHTML = `
+      <h1 class="page-title" style="--c:${t.color}"><span>🎵</span> ${song.title} <small>Tema ${t.no} şarkısı</small></h1>
+      <div class="song">
+        <div class="song-pic"><span class="pic-emoji">🦉</span></div>
+        <div class="song-ctrl">
+          <button class="btn round primary" id="songPlay" aria-label="Çal">▶</button>
+          <div class="song-bar"><span></span></div>
+        </div>
+        <ol class="song-lines">${song.lines.map((l, i) => `<li data-i="${i}">${esc(l.text)}</li>`).join('')}</ol>
+        <p class="hint">Bir satıra dokun, şarkı oradan çalsın. Sen de söyle! 🎤</p>
+      </div>`;
+    const audio = new Audio(`songs/${id}.mp3`);
+    const btn = el.querySelector('#songPlay'), bar = el.querySelector('.song-bar span'), pic = el.querySelector('.song-pic');
+    const lis = [...el.querySelectorAll('.song-lines li')];
+    let cur = -1, curPic = '';
+    const show = i => {
+      if (i === cur) return;
+      cur = i;
+      lis.forEach((li, k) => { li.classList.toggle('on', k === i); li.classList.toggle('past', k < i); });
+      if (i >= 0) {
+        lis[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const w = picOf(song.lines[i].text);
+        if (w && w.pic !== curPic) { curPic = w.pic; pic.innerHTML = Pics.html(w.pic) + `<b>${esc(w.en)}</b>`; pic.classList.remove('pop'); void pic.offsetWidth; pic.classList.add('pop'); }
+      }
+    };
+    audio.ontimeupdate = () => {
+      const now = audio.currentTime + 0.15;
+      let i = -1;
+      song.lines.forEach((l, k) => { if (l.t <= now) i = k; });
+      show(i);
+      bar.style.width = (audio.duration ? 100 * audio.currentTime / audio.duration : 0) + '%';
+    };
+    audio.onplay = () => { btn.textContent = '⏸'; btn.setAttribute('aria-label', 'Durdur'); };
+    audio.onpause = () => { btn.textContent = '▶'; btn.setAttribute('aria-label', 'Çal'); };
+    audio.onended = () => { audio.currentTime = 0; show(-1); };
+    audio.onerror = () => toast('Şarkı yüklenemedi. İnterneti kontrol et.');
+    btn.onclick = () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
+    lis.forEach((li, k) => li.onclick = () => { audio.currentTime = Math.max(0, song.lines[k].t - 0.3); audio.play().catch(() => {}); });
+    el.querySelector('.song-bar').onclick = e => {
+      const r = e.currentTarget.getBoundingClientRect();
+      if (audio.duration) audio.currentTime = audio.duration * (e.clientX - r.left) / r.width;
+    };
+    return () => { audio.pause(); audio.src = ''; };
+  };
+
   // Oyun sonu: yıldızları kaydet, kutla, yeni çıkartma varsa göster
   function finish(key, stars, max, backHash, againHash) {
     const before = stickerCount();
@@ -266,7 +328,7 @@ const App = (() => {
   };
 
   // ---------------- Yönlendirme ----------------
-  const ROUTES = { '': 'home', tema: 'theme', konu: 'topic', oyun: 'game', konus: 'talk', nasil: 'self', album: 'album', arkadas: 'friends', ebeveyn: 'parent' };
+  const ROUTES = { '': 'home', tema: 'theme', konu: 'topic', oyun: 'game', konus: 'talk', nasil: 'self', sarki: 'song', album: 'album', arkadas: 'friends', ebeveyn: 'parent' };
 
   const partsOf = hash => (hash || '').replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const isHome = hash => (ROUTES[partsOf(hash)[0]] || 'home') === 'home';
@@ -275,7 +337,7 @@ const App = (() => {
     const parts = partsOf(hash), name = ROUTES[parts[0]] || 'home';
     if (name === 'topic') { const th = THEMES.find(t => t.topics.includes(parts[1])); return th ? '#/tema/' + th.id : '#/'; }
     if (name === 'game') return '#/konu/' + parts[1];
-    if (name === 'talk' || name === 'self') return '#/tema/' + parts[1];
+    if (name === 'talk' || name === 'self' || name === 'song') return '#/tema/' + parts[1];
     return '#/';
   }
 
