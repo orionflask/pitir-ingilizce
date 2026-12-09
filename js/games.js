@@ -23,8 +23,10 @@ const Games = (() => {
 
   // Seçenek sayısı: az kelimede 3, çokta 4
   const nChoices = items => items.length >= 8 ? 4 : 3;
+  // `not`: birbirine karışan öğeler (brother/son, sister/daughter) aynı turda seçenek olmasın
+  const clash = (a, b) => (a.not || []).includes(b.en) || (b.not || []).includes(a.en);
   function choicesFor(target, items, n) {
-    return shuffle([target, ...shuffle(items.filter(x => x !== target)).slice(0, n - 1)]);
+    return shuffle([target, ...shuffle(items.filter(x => x !== target && !clash(x, target))).slice(0, n - 1)]);
   }
 
   // ---------- Tanış: kartlar ----------
@@ -175,7 +177,7 @@ const Games = (() => {
 
   // ---------- Hafıza ----------
   function memory(el, tp, done) {
-    const pairs = shuffle(tp.items).slice(0, 6);
+    const pairs = shuffle(tp.items).reduce((a, it) => a.length < 6 && !a.some(x => clash(x, it)) ? [...a, it] : a, []);
     const cards = shuffle(pairs.flatMap((it, k) => [{ k, kind: 'pic', it }, { k, kind: 'word', it }]));
     const body = header(el, '🃏 Hafıza');
     body.innerHTML = `<p class="hint center">Kartları çevir: <b>resmi</b> ve <b>yazısını</b> eşleştir!</p>
