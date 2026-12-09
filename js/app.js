@@ -69,7 +69,7 @@ const App = (() => {
             <span class="theme-prog"><span class="bar"><span style="width:${Math.round(100 * s.got / s.max)}%"></span></span>⭐ ${s.got} / ${s.max}</span>
           </a>`;
         }).join('')}
-        <div class="theme-card soon"><span class="theme-pic">🔒</span><span class="theme-txt"><small>Tema 4</small><b>Aile Hayatı</b><i>Family Life</i></span><span class="theme-prog">Yakında</span></div>
+        <div class="theme-card soon"><span class="theme-pic">🔒</span><span class="theme-txt"><small>Tema 5</small><b>Evler ve Mahalleler</b><i>Homes &amp; Neighbourhoods</i></span><span class="theme-prog">Yakında</span></div>
       </section>
       <section class="home-links">
         <a class="big-link" href="#/album" style="--c:#f06292">📒 Çıkartma Albümüm <b>${stickerCount()} / ${STICKERS.length}</b></a>
@@ -206,7 +206,8 @@ const App = (() => {
     const t = THEMES.find(x => x.id === id), song = SONGS[id];
     if (!t || !song) return go('#/');
     // Satırda geçen tema kelimelerinin resimleri (en çok 4, satırdaki sırayla; "pencil case" varken "pencil" ayrıca sayılmaz)
-    const words = t.topics.flatMap(tid => TOPICS[tid].items)
+    // `alt`: şarkıda geçen kısa adlar (dad, grandma…) aynı resmi göstersin
+    const words = t.topics.flatMap(tid => TOPICS[tid].items).flatMap(it => [it, ...(it.alt || []).map(en => ({ en, pic: it.pic }))])
       .map(it => ({ key: it.en.replace(/[.!?,]/g, '').trim().toLowerCase(), pic: it.pic, en: it.en.replace(/[.,]$/, '') }))
       .filter(w => w.key.length > 1)
       .map(w => ({ ...w, re: new RegExp('\\b' + w.key.replace(/[-]/g, '.') + 's?\\b', 'g') }))

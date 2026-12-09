@@ -322,5 +322,130 @@ const SONGS = {
     "text": "Goodbye! Goodbye! It's time for bed!"
    }
   ]
+ },
+ "t4": {
+  "title": "This Is My Family",
+  "lines": [
+   {
+    "t": 0.0,
+    "text": "Who is she? Who is she?"
+   },
+   {
+    "t": 3.02,
+    "text": "She's my mum! She's my mum!"
+   },
+   {
+    "t": 5.58,
+    "text": "Who is he? Who is he?"
+   },
+   {
+    "t": 8.02,
+    "text": "He's my dad! He's my dad!"
+   },
+   {
+    "t": 10.58,
+    "text": "This is my family,"
+   },
+   {
+    "t": 13.34,
+    "text": "my lovely family!"
+   },
+   {
+    "t": 16.58,
+    "text": "Mum and Dad and you and me,"
+   },
+   {
+    "t": 18.38,
+    "text": "I love my family!"
+   },
+   {
+    "t": 20.12,
+    "text": "Who is he? Who is he?"
+   },
+   {
+    "t": 22.76,
+    "text": "He's my brother! He's my brother!"
+   },
+   {
+    "t": 25.36,
+    "text": "Who is she? Who is she?"
+   },
+   {
+    "t": 27.96,
+    "text": "She's my sister! She's my sister!"
+   },
+   {
+    "t": 30.97,
+    "text": "This is my family,"
+   },
+   {
+    "t": 33.0,
+    "text": "my lovely family!"
+   },
+   {
+    "t": 34.94,
+    "text": "Mum and Dad and you and me,"
+   },
+   {
+    "t": 38.12,
+    "text": "I love my family!"
+   },
+   {
+    "t": 39.8,
+    "text": "Who is she? Who is she?"
+   },
+   {
+    "t": 42.8,
+    "text": "She's my grandma! She's my grandma!"
+   },
+   {
+    "t": 43.9,
+    "text": "Who is he? Who is he?"
+   },
+   {
+    "t": 47.76,
+    "text": "He's my grandpa! He's my grandpa!"
+   },
+   {
+    "t": 50.34,
+    "text": "And who is this? A little baby!"
+   },
+   {
+    "t": 55.5,
+    "text": "He's my baby brother, Max!"
+   },
+   {
+    "t": 60.14,
+    "text": "This is my family,"
+   },
+   {
+    "t": 62.58,
+    "text": "my lovely family!"
+   },
+   {
+    "t": 65.76,
+    "text": "Mum and Dad and you and me,"
+   },
+   {
+    "t": 67.96,
+    "text": "I love my family!"
+   },
+   {
+    "t": 69.36,
+    "text": "This is my family,"
+   },
+   {
+    "t": 72.46,
+    "text": "my lovely family!"
+   },
+   {
+    "t": 75.6,
+    "text": "Mum and Dad and you and me,"
+   },
+   {
+    "t": 77.56,
+    "text": "I love my family!"
+   }
+  ]
  }
 };

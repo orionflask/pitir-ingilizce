@@ -399,7 +399,7 @@ const Games = (() => {
       body.innerHTML = `
         <div class="ask"><button class="btn round huge speak-btn" aria-label="Tekrar dinle">🔊</button><span class="ask-txt">${opt.hint}</span></div>
         ${opt.extra ? opt.extra(target) : ''}
-        <div class="choices n3">${opts.map((o, k) => `<button class="choice" data-k="${k}">${Pics.html('img:' + o.img)}</button>`).join('')}</div>`;
+        <div class="choices n3">${opts.map((o, k) => `<button class="choice" data-k="${k}">${Pics.html(o.pic || 'img:' + o.img)}</button>`).join('')}</div>`;
       const speak = () => opt.speak(target, body);
       body.querySelector('.speak-btn').onclick = () => opt.speak(target, body, true);
       body.querySelectorAll('.choice').forEach(b => b.onclick = async () => {
@@ -537,6 +537,124 @@ const Games = (() => {
     round();
   }
 
+  // ---------- Harfleri Diz (kitap s.65: karışık harflerden kelime) ----------
+  function spell(el, tp, done) {
+    const words = tp.items.filter(it => /^[a-z]+$/.test(it.en));
+    const rounds = shuffle(words).slice(0, Math.min(6, words.length));
+    const body = header(el, '🔠 Harfleri Diz', rounds.length);
+    let r = 0, mistakes = 0;
+    function round() {
+      const target = rounds[r], w = target.en;
+      let tiles = shuffle(w.split('').map((ch, k) => ({ ch, k })));
+      // Karışık hâli kelimenin kendisiyle aynı çıkmasın
+      while (w.length > 1 && tiles.map(t => t.ch).join('') === w) tiles = shuffle(tiles);
+      let pos = 0, missed = false;
+      body.innerHTML = `
+        <div class="read-pic" role="button">${Pics.html(target.pic)}</div>
+        <div class="spell-slots">${w.split('').map(() => '<span class="spell-slot"></span>').join('')}</div>
+        <div class="spell-tiles">${tiles.map((t, k) => `<button class="letter-choice spell-tile" data-k="${k}">${t.ch.toUpperCase()}</button>`).join('')}</div>`;
+      const speak = () => Speech.say(w);
+      body.querySelector('.read-pic').onclick = speak;
+      const slots = body.querySelectorAll('.spell-slot');
+      body.querySelectorAll('.spell-tile').forEach(b => b.onclick = async () => {
+        const t = tiles[+b.dataset.k];
+        if (pos >= w.length) return;
+        // Aynı harften iki tane olabilir (grandmother): sıradaki harf eşleşiyorsa doğru say
+        if (t.ch === w[pos]) {
+          slots[pos].textContent = t.ch.toUpperCase();
+          slots[pos].classList.add('filled');
+          b.classList.add('gone'); b.disabled = true;
+          pos++;
+          Sfx.play('flip');
+          if (pos === w.length) {
+            Sfx.play('ok');
+            markDot(el, r, !missed);
+            Store.markWord(w, !missed);
+            await Speech.say(w);
+            await wait(450);
+            if (!alive(body)) return;
+            r++;
+            if (r < rounds.length) round(); else done(starsFor(mistakes, rounds.length));
+          }
+        } else {
+          if (!missed) mistakes++;
+          missed = true;
+          b.classList.add('wrong'); shake(b); Sfx.play('bad');
+          setTimeout(() => b.classList.remove('wrong'), 500);
+        }
+      });
+      setTimeout(speak, 250);
+    }
+    round();
+  }
+
+  // ---------- Soy Ağacı (kitap s.64, 66: "Who is Kenan? He's Sarp's grandfather.") ----------
+  const treeOf = id => TREE.find(p => p.id === id);
+  const treeQ = ([me, , rel]) => `I'm ${treeOf(me).name}. Where is my ${rel}?`;
+  const treeA = ([, who, rel, he]) => `${he}'s my ${rel}. ${he === 'He' ? 'His' : 'Her'} name is ${treeOf(who).name}.`;
+  function tree(el, tp, done) {
+    const rounds = shuffle(TREE_ASK).slice(0, 8);
+    const body = header(el, '🌳 Soy Ağacı', rounds.length);
+    const rows = [0, 1, 2].map(rw => `<div class="tree-row">${TREE.filter(p => p.row === rw).map(p =>
+      `<button class="tree-p" data-id="${p.id}"><span class="tree-pic">${Pics.html(p.pic)}</span><b>${p.name}</b></button>`).join('')}</div>`).join('');
+    body.innerHTML = `
+      <div class="ask"><button class="btn round huge speak-btn" aria-label="Tekrar dinle">🔊</button><span class="ask-txt"></span></div>
+      <div class="tree">${rows}</div>`;
+    const askTxt = body.querySelector('.ask-txt');
+    let r = 0, mistakes = 0;
+    function round() {
+      const q = rounds[r];
+      let missed = false, locked = false;
+      body.querySelectorAll('.tree-p').forEach(b => { b.className = 'tree-p'; b.disabled = false; });
+      body.querySelector(`.tree-p[data-id="${q[0]}"]`).classList.add('me');
+      body.querySelector(`.tree-p[data-id="${q[0]}"]`).disabled = true;
+      askTxt.innerHTML = `<b>${App.esc(treeQ(q))}</b>`;
+      const speak = () => Speech.say(treeQ(q));
+      body.querySelector('.speak-btn').onclick = speak;
+      body.querySelectorAll('.tree-p').forEach(b => b.onclick = async () => {
+        if (locked || b.disabled) return;
+        if (b.dataset.id === q[1]) {
+          locked = true;
+          b.classList.add('right');
+          Sfx.play('ok');
+          markDot(el, r, !missed);
+          Store.markWord(q[2], !missed);
+          askTxt.innerHTML = `<b>${App.esc(treeA(q))}</b>`;
+          await Speech.say(treeA(q));
+          await wait(500);
+          if (!alive(body)) return;
+          r++;
+          if (r < rounds.length) round(); else done(starsFor(mistakes, rounds.length));
+        } else {
+          if (!missed) mistakes++;
+          missed = true;
+          b.classList.add('wrong'); shake(b); Sfx.play('bad');
+          setTimeout(speak, 500);
+        }
+      });
+      setTimeout(speak, 300);
+    }
+    round();
+  }
+
+  // ---------- Annemi Bul (kitap s.67: "My mum has got green eyes and black hair.") ----------
+  function mum(el, tp, done) {
+    pickRounds(el, '👩 Annemi Bul', MUMS, {
+      max: MUMS.length,
+      hint: 'Hangisi onun annesi? Dinle ve dokun!',
+      extra: m => `<div class="say-bubble"><b>${App.esc(m.say)}</b>
+        <button class="btn round slow-say" aria-label="Yavaş dinle">🐢</button></div>`,
+      speak: (m, body) => {
+        body.querySelector('.slow-say').onclick = () => Speech.say(m.say, { slow: true });
+        return Speech.say(m.say);
+      },
+      right: async (m, body) => {
+        body.querySelector('.ask-txt').innerHTML = "<b>Yes! That's my mum!</b>";
+        await Speech.say("Yes! That's my mum!");
+      },
+    }, done);
+  }
+
   // ---------- Konuşalım ----------
   function talk(el, theme, done) {
     const name = Store.settings().name || 'Tom';
@@ -615,6 +733,8 @@ const Games = (() => {
     MONSTERS.forEach(m => add(m.say));
     KIDS.forEach(k => k.clues.forEach(add));
     add('Who am I?'); add("Yes! That's me!");
+    TREE_ASK.forEach(q => { add(treeQ(q)); add(treeA(q)); });
+    MUMS.forEach(m => add(m.say)); add("Yes! That's my mum!");
     DRESS.forEach(s => add(s.say));
     Object.entries(DRESS_EN).forEach(([k, en]) => {
       add(en);
@@ -633,5 +753,5 @@ const Games = (() => {
     return [...out];
   }
 
-  return { learn, listen, read, memory, letter, keys, build, monster, who, dress, talk, voiceTexts };
+  return { learn, listen, read, memory, letter, keys, build, monster, who, dress, spell, tree, mum, talk, voiceTexts };
 })();

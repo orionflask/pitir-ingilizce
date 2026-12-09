@@ -1,4 +1,4 @@
-// Kitaptan alınan içerik (2. sınıf İngilizce, Tema 1–2). Ayrıntı: kitap-icerik.md
+// Kitaptan alınan içerik (2. sınıf İngilizce, Tema 1–4). Ayrıntı: kitap-icerik.md
 // Resim alanı `pic`: emoji metni, 'svg:ad' (pics.js), 'color:#hex', 'img:ad', 'num:N' (konu simgesi), 'count:N' (sayı + nesneler), 'day:N', 'letter:X'
 const THEMES = [
   {
@@ -15,6 +15,11 @@ const THEMES = [
     id: 't3', no: 3, title: 'Kişisel Hayat', en: 'Personal Life', pic: '🧒', color: '#ba68c8',
     pages: 's. 43–58',
     topics: ['body', 'clothes', 'weather', 'abc3'],
+  },
+  {
+    id: 't4', no: 4, title: 'Aile Hayatı', en: 'Family Life', pic: '👨‍👩‍👧‍👦', color: '#66bb6a',
+    pages: 's. 59–74',
+    topics: ['family', 'whois', 'looks', 'abc4'],
   },
 ];
 
@@ -246,6 +251,72 @@ const TOPICS = {
       { en: 'juice', tr: 'meyve suyu', pic: 'img:juice', letter: 'J' },
     ],
   },
+  family: {
+    title: 'Ailem', en: 'My Family', pic: 'img:fam_family',
+    games: ['learn', 'listen', 'memory', 'read', 'spell'],
+    items: [
+      { en: 'mother', tr: 'anne', pic: 'img:fam_mother', alt: ['mum'] },
+      { en: 'father', tr: 'baba', pic: 'img:fam_father', alt: ['dad'] },
+      { en: 'brother', tr: 'erkek kardeş, ağabey', pic: 'img:fam_brother' },
+      { en: 'sister', tr: 'kız kardeş, abla', pic: 'img:fam_sister' },
+      { en: 'baby', tr: 'bebek', pic: 'img:fam_baby' },
+      { en: 'grandmother', tr: 'büyükanne, nine', pic: 'img:fam_grandmother', alt: ['grandma'] },
+      { en: 'grandfather', tr: 'büyükbaba, dede', pic: 'img:fam_grandfather', alt: ['grandpa'] },
+      { en: 'son', tr: 'oğul', pic: 'img:fam_son' },
+      { en: 'daughter', tr: 'kız evlat', pic: 'img:fam_daughter' },
+      { en: 'family', tr: 'aile', pic: 'img:fam_family' },
+    ],
+  },
+  whois: {
+    title: 'Kim Bu?', en: 'Who is he? Who is she?', pic: 'img:who_he', phrases: true,
+    games: ['learn', 'listen', 'read', 'tree'],
+    items: [
+      { en: 'Who is he?', tr: 'O kim? (erkek)', pic: 'img:who_he' },
+      { en: 'Who is she?', tr: 'O kim? (kadın)', pic: 'img:who_she' },
+      { en: "He's my father.", tr: 'O benim babam.', pic: 'img:fam_father' },
+      { en: "She's my mother.", tr: 'O benim annem.', pic: 'img:fam_mother' },
+      { en: "He's my brother.", tr: 'O benim erkek kardeşim.', pic: 'img:fam_brother' },
+      { en: "She's my sister.", tr: 'O benim kız kardeşim.', pic: 'img:fam_sister' },
+      { en: "She's my grandmother.", tr: 'O benim büyükannem.', pic: 'img:fam_grandmother' },
+      { en: "He's my grandfather.", tr: 'O benim dedem.', pic: 'img:fam_grandfather' },
+      { en: 'This is my family.', tr: 'Bu benim ailem.', pic: 'img:fam_family' },
+      { en: "They're my friends.", tr: 'Onlar benim arkadaşlarım.', pic: 'img:friend' },
+      { en: 'I love my family.', tr: 'Ailemi seviyorum.', pic: 'img:fam_love' },
+    ],
+  },
+  looks: {
+    title: 'Nasıl Görünüyor?', en: 'Physical Appearance', pic: 'img:look_long_hair', phrases: true,
+    games: ['learn', 'listen', 'read', 'mum'],
+    items: [
+      { en: 'He is tall.', tr: 'O uzun boylu.', pic: 'img:look_tall' },
+      { en: 'He is short.', tr: 'O kısa boylu.', pic: 'img:look_short' },
+      { en: 'He is handsome.', tr: 'O yakışıklı.', pic: 'img:look_handsome' },
+      { en: 'She is beautiful.', tr: 'O çok güzel.', pic: 'img:look_beautiful' },
+      { en: "She's got long hair.", tr: 'Onun uzun saçı var.', pic: 'img:look_long_hair' },
+      { en: "He's got short hair.", tr: 'Onun kısa saçı var.', pic: 'img:look_short_hair' },
+      { en: "She's got green eyes.", tr: 'Onun yeşil gözleri var.', pic: 'img:look_green_eyes' },
+      { en: "He's got blue eyes.", tr: 'Onun mavi gözleri var.', pic: 'img:look_blue_eyes' },
+      { en: "He's got glasses.", tr: 'Onun gözlüğü var.', pic: 'img:look_glasses' },
+    ],
+  },
+  abc4: {
+    title: 'Harfler K–P', en: 'Letters K to P', pic: 'letter:K–P',
+    games: ['learn', 'listen', 'letter'],
+    items: [
+      { en: 'kid', tr: 'çocuk', pic: 'img:kid_5', letter: 'K' },
+      { en: 'kite', tr: 'uçurtma', pic: 'img:kite', letter: 'K' },
+      { en: 'listen', tr: 'dinle', pic: 'img:listen', letter: 'L' },
+      { en: 'lemon', tr: 'limon', pic: 'img:lemon', letter: 'L' },
+      { en: 'mum', tr: 'anne', pic: 'img:fam_mother', letter: 'M' },
+      { en: 'monkey', tr: 'maymun', pic: 'img:monkey', letter: 'M' },
+      { en: 'nine', tr: 'dokuz', pic: 'count:9', letter: 'N' },
+      { en: 'nose', tr: 'burun', pic: 'img:body_nose', letter: 'N' },
+      { en: 'orange', tr: 'portakal', pic: 'img:orange', letter: 'O' },
+      { en: 'owl', tr: 'baykuş', pic: 'img:pitir', letter: 'O' },
+      { en: 'pencil', tr: 'kurşun kalem', pic: 'img:pencil', letter: 'P' },
+      { en: 'pupil', tr: 'öğrenci', pic: 'img:pupil', letter: 'P' },
+    ],
+  },
 };
 
 // Konuşalım: baykuş Ollie soruyor, çocuk cevabı seçiyor. `pic` sorunun yanında gösterilen resim.
@@ -342,7 +413,62 @@ const TALKS = {
     { q: 'Has he got glasses?', tr: 'Onun gözlüğü var mı?', pic: 'img:boy', a: "No, he hasn't.", aTr: 'Hayır, yok.', wrong: ['Yes, he has.'] },
     { q: 'What day is it today?', tr: 'Bugün günlerden ne?', pic: 'day:3', a: "It's Wednesday today.", aTr: 'Bugün çarşamba.', wrong: ["It's Sunday today.", "It's Tuesday today."] },
   ],
+  t4: [
+    { q: 'Who is he?', tr: 'O kim?', pic: 'img:fam_father', a: "He's my father.", aTr: 'O benim babam.', wrong: ["She's my mother.", "He's my brother."] },
+    { q: 'Who is she?', tr: 'O kim?', pic: 'img:fam_mother', a: "She's my mother.", aTr: 'O benim annem.', wrong: ["He's my father.", "She's my sister."] },
+    { q: 'Who is he?', tr: 'O kim?', pic: 'img:fam_grandfather', a: "He's my grandfather.", aTr: 'O benim dedem.', wrong: ["He's my brother.", "She's my grandmother."] },
+    { q: 'Who is she?', tr: 'O kim?', pic: 'img:fam_grandmother', a: "She's my grandmother.", aTr: 'O benim büyükannem.', wrong: ["She's my sister.", "He's my grandfather."] },
+    { q: 'Who is he?', tr: 'O kim?', pic: 'img:fam_brother', a: "He's my brother.", aTr: 'O benim erkek kardeşim.', wrong: ["She's my sister.", "He's my father."] },
+    { q: 'Who is she?', tr: 'O kim?', pic: 'img:fam_sister', a: "She's my sister.", aTr: 'O benim kız kardeşim.', wrong: ["He's my brother.", "She's my mother."] },
+    { q: 'Who is this baby?', tr: 'Bu bebek kim?', pic: 'img:fam_baby', a: "He's my baby brother.", aTr: 'O benim bebek kardeşim.', wrong: ["He's my grandfather.", "She's my mother."] },
+    { q: 'Who are they?', tr: 'Onlar kim?', pic: 'img:friend', a: "They're my friends.", aTr: 'Onlar benim arkadaşlarım.', wrong: ["He's my father.", "She's my sister."] },
+    { q: 'Is she your sister?', tr: 'O senin kız kardeşin mi?', pic: 'img:fam_sister', a: 'Yes, she is.', aTr: 'Evet, öyle.', wrong: ["No, she isn't."] },
+    { q: 'Is he your father?', tr: 'O senin baban mı?', pic: 'img:fam_grandfather', a: "No, he isn't. He's my grandfather.", aTr: 'Hayır, değil. O benim dedem.', wrong: ['Yes, he is.'] },
+    { q: 'Is he your brother?', tr: 'O senin erkek kardeşin mi?', pic: 'img:fam_brother', a: 'Yes, he is.', aTr: 'Evet, öyle.', wrong: ["No, he isn't."] },
+    { q: 'Is she your grandmother?', tr: 'O senin büyükannen mi?', pic: 'img:fam_mother', a: "No, she isn't. She's my mother.", aTr: 'Hayır, değil. O benim annem.', wrong: ['Yes, she is.'] },
+    { q: 'Have you got a brother?', tr: 'Erkek kardeşin var mı?', pic: 'img:fam_brother', a: "Yes, I've got a brother.", aTr: 'Evet, bir erkek kardeşim var.', wrong: ["I've got a hat.", "She's my mother."] },
+    { q: 'Have you got a sister?', tr: 'Kız kardeşin var mı?', pic: 'img:fam_sister', a: "Yes, I've got a sister.", aTr: 'Evet, bir kız kardeşim var.', wrong: ["He's my father.", "I've got two eyes."] },
+    { q: 'Has your mum got long hair?', tr: 'Annenin uzun saçı var mı?', pic: 'img:mum_blonde', a: 'Yes, she has.', aTr: 'Evet, var.', wrong: ["No, he hasn't."] },
+    { q: 'What colour are her eyes?', qSay: 'What color are her eyes?', tr: 'Gözleri ne renk?', pic: 'img:look_green_eyes', a: "She's got green eyes.", aTr: 'Yeşil gözleri var.', wrong: ["She's got long hair.", "He's got blue eyes."] },
+    { q: 'What colour are his eyes?', qSay: 'What color are his eyes?', tr: 'Gözleri ne renk?', pic: 'img:look_blue_eyes', a: "He's got blue eyes.", aTr: 'Mavi gözleri var.', wrong: ["He's got glasses.", "She's got green eyes."] },
+    { q: 'Is your dad tall?', tr: 'Baban uzun boylu mu?', pic: 'img:look_tall', a: 'Yes, he is. He is tall.', aTr: 'Evet, uzun boylu.', wrong: ["No, she isn't.", "She's my sister."] },
+    { q: 'Has your grandpa got glasses?', tr: 'Dedenin gözlüğü var mı?', pic: 'img:look_glasses', a: "Yes, he has. He's got black glasses.", aTr: 'Evet, var. Siyah gözlüğü var.', wrong: ["No, she hasn't.", "It's raining."] },
+    { q: 'Look at this photo!', tr: 'Şu fotoğrafa bak!', pic: 'img:album', a: 'Oh! Who is she?', aTr: 'Aa! O kim?', wrong: ["It's snowing.", 'Nine caps.'] },
+    { q: 'It is our photo album.', tr: 'Bu bizim fotoğraf albümümüz.', pic: 'img:album', a: 'Wow! Who is this baby?', aTr: 'Vay! Bu bebek kim?', wrong: ["I'm eight.", "It's a nose."] },
+    { q: 'She is beautiful.', tr: 'O çok güzel.', pic: 'img:look_beautiful', a: "Yes. She's my mother.", aTr: 'Evet. O benim annem.', wrong: ["He's my brother.", "It's cold."] },
+    { q: 'You are very handsome!', tr: 'Çok yakışıklısın!', pic: 'img:look_handsome', a: 'Thank you!', aTr: 'Teşekkür ederim!', wrong: ['Who is he?', "It's hot."] },
+    { q: 'Who is in your family?', tr: 'Ailende kimler var?', pic: 'img:fam_family', a: 'My mum, my dad and my sister.', aTr: 'Annem, babam ve kız kardeşim.', wrong: ["It's a pencil.", 'Good morning!'] },
+    { q: 'Do you love your family?', tr: 'Aileni seviyor musun?', pic: 'img:fam_love', a: 'Yes! I love my family.', aTr: 'Evet! Ailemi seviyorum.', wrong: ["No, it isn't.", "It's Monday."] },
+    { q: 'Oh! It is nice to see you here.', tr: 'Aa! Seni burada görmek ne güzel.', pic: 'img:fam_grandmother', a: 'Hello, grandma!', aTr: 'Merhaba, büyükanne!', wrong: ['Nine caps.', "It's a dress."] },
+  ],
 };
+
+// Soy Ağacı (kitap s.64, 66). Adlar kolay okunsun diye İngilizce. Sıra 0 büyükler, 1 anne-baba, 2 çocuklar.
+const TREE = [
+  { id: 'grandpa', name: 'Jack', pic: 'img:fam_grandfather', row: 0 },
+  { id: 'grandma', name: 'Rose', pic: 'img:fam_grandmother', row: 0 },
+  { id: 'dad', name: 'Ben', pic: 'img:fam_father', row: 1 },
+  { id: 'mum', name: 'Anna', pic: 'img:fam_mother', row: 1 },
+  { id: 'sam', name: 'Sam', pic: 'img:fam_brother', row: 2 },
+  { id: 'lily', name: 'Lily', pic: 'img:fam_sister', row: 2 },
+  { id: 'baby', name: 'Max', pic: 'img:fam_baby', row: 2 },
+];
+// Çocukların gözünden: [ben, aranan, ilişki, he/she] → "I'm Sam. Where is my sister?" … "She's my sister. Her name is Lily."
+const TREE_ASK = [
+  ['sam', 'grandpa', 'grandfather', 'He'], ['sam', 'grandma', 'grandmother', 'She'], ['sam', 'dad', 'father', 'He'], ['sam', 'mum', 'mother', 'She'],
+  ['sam', 'lily', 'sister', 'She'], ['sam', 'baby', 'baby brother', 'He'],
+  ['lily', 'grandpa', 'grandfather', 'He'], ['lily', 'grandma', 'grandmother', 'She'], ['lily', 'dad', 'father', 'He'], ['lily', 'mum', 'mother', 'She'],
+  ['lily', 'sam', 'brother', 'He'], ['lily', 'baby', 'baby brother', 'He'],
+];
+
+// Annemi Bul (kitap s.67): çocuk annesini anlatır, doğru anneyi seç. `say` resimle birebir uyumlu olmalı.
+const MUMS = [
+  { img: 'mum_red', say: 'My mum has got red hair.', tr: 'Annemin kızıl saçı var.' },
+  { img: 'mum_blonde', say: 'My mum has got long blonde hair.', tr: 'Annemin uzun sarı saçı var.' },
+  { img: 'mum_glasses', say: 'My mum has got short black hair and glasses.', tr: 'Annemin kısa siyah saçı ve gözlüğü var.' },
+  { img: 'mum_curly', say: 'My mum has got curly brown hair.', tr: 'Annemin kıvırcık kahverengi saçı var.' },
+  { img: 'mum_scarf', say: 'My mum has got a blue scarf.', tr: 'Annemin mavi bir eşarbı var.' },
+];
 
 // Canavarı Bul (kitap s.54): canavar kendini anlatır, çocuk doğru canavarı seçer. `say` resimle birebir uyumlu olmalı.
 const MONSTERS = [
@@ -391,4 +517,7 @@ const GAMES = {
   monster: { title: 'Canavarı Bul', icon: '👾', desc: 'Dinle, doğru canavarı seç', max: 3 },
   who: { title: 'Kimim Ben?', icon: '🕵️', desc: 'İpuçlarını dinle, kişiyi bul', max: 3 },
   dress: { title: 'Giydir', icon: '🧥', desc: 'Havaya göre giydir', max: 3 },
+  spell: { title: 'Harfleri Diz', icon: '🔠', desc: 'Harfleri sırayla dokun', max: 3 },
+  tree: { title: 'Soy Ağacı', icon: '🌳', desc: 'Aileden kimi arıyor?', max: 3 },
+  mum: { title: 'Annemi Bul', icon: '👩', desc: 'Dinle, doğru anneyi seç', max: 3 },
 };
