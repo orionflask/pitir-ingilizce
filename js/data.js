@@ -407,7 +407,7 @@ const TALKS = {
     { q: 'How is the weather?', tr: 'Hava nasıl?', pic: 'img:weather_cold', a: "It's cold.", aTr: 'Hava soğuk.', wrong: ["It's hot.", "It's raining."] },
     { q: "It's raining!", tr: 'Yağmur yağıyor!', pic: 'img:weather_raining', a: "It's OK. I've got an umbrella.", aTr: 'Sorun yok. Şemsiyem var.', wrong: ["I've got glasses.", "It's a dress."] },
     { q: 'Is it hot?', tr: 'Hava sıcak mı?', pic: 'img:weather_cold', a: "No, it isn't.", aTr: 'Hayır, değil.', wrong: ['Yes, it is.'] },
-    { q: 'How old are you?', tr: 'Kaç yaşındasın?', pic: 'img:pitir', a: "I'm eight.", aTr: 'Sekiz yaşındayım.', wrong: ["I'm eighteen.", "I'm two."] },
+    { q: 'How old are you?', tr: 'Kaç yaşındasın?', pic: 'img:age_eight', a: "I'm eight.", aTr: 'Sekiz yaşındayım.', wrong: ["I'm eighteen.", "I'm two."] },
     { q: 'Happy birthday!', tr: 'Doğum günün kutlu olsun!', pic: 'img:birthday_cake', a: 'Thank you!', aTr: 'Teşekkür ederim!', wrong: ['Good morning!', "It's snowing."] },
     { q: 'Has she got long hair?', tr: 'Onun uzun saçı var mı?', pic: 'img:girl', a: 'Yes, she has.', aTr: 'Evet, var.', wrong: ["No, she hasn't."] },
     { q: 'Has he got glasses?', tr: 'Onun gözlüğü var mı?', pic: 'img:boy', a: "No, he hasn't.", aTr: 'Hayır, yok.', wrong: ['Yes, he has.'] },

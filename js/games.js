@@ -517,8 +517,8 @@ const Games = (() => {
   const DRESS_EN = { tshirt: 'T-shirt', shirt: 'shirt', dress: 'dress', coat: 'coat', jacket: 'jacket', hat: 'hat', scarf: 'scarf', gloves: 'gloves', shoes: 'shoes', glasses: 'glasses', umbrella: 'umbrella' };
   // Giysinin çocuk resmi (img/cut/dress_kid.webp) kutusundaki yeri: [sol%, üst%, genişlik%, z]; eldiven iki ayrı parça
   const DRESS_POS = {
-    tshirt: [[0, 26, 100, 2]], jacket: [[-5, 25.5, 110, 2]], coat: [[-5, 25, 110, 3]],
-    scarf: [[20, 23, 60, 4]], hat: [[12, -12, 76, 5]], glasses: [[25, 12.5, 50, 5]],
+    tshirt: [[0, 26, 100, 2]], jacket: [[-7, 25, 114, 2]], coat: [[-5, 24.5, 110, 3]],
+    scarf: [[20, 23, 60, 4]], hat: [[12, -19, 76, 5]], glasses: [[25, 12.5, 50, 5]],
     gloves: [[-3, 57, 22, 4, 'gloves_l'], [81, 57, 22, 4, 'gloves_r']], umbrella: [[20, -22, 160, 0]],
   };
   function dress(el, tp, done) {
