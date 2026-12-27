@@ -599,3 +599,38 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 .race-lights .green { background: #69f0ae; box-shadow: 0 0 22px #69f0ae; }
 .result-note { font-size: 20px; font-weight: 700; max-width: 440px; margin: 0 auto 10px; line-height: 1.4; }
 .big-link.locked { opacity: .6; }
+
+/* Tema 5: açık ev, Veteriner, Doğru mu? */
+.house { position: relative; width: min(100%, 480px, 50vh); min-width: 260px; margin: 0 auto 12px; aspect-ratio: 896 / 1150; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: var(--shadow); }
+.house-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.house-items { position: absolute; inset: 0; }
+.house-room { position: absolute; background: transparent; border: 0; border-radius: 6px; padding: 0; cursor: pointer; }
+.house-room:active { background: rgba(255, 255, 255, .35); }
+.house-room.wrong { background: rgba(239, 83, 80, .5); }
+.house.ready .house-room { display: none; }
+.house-ask { margin: 0 0 10px; gap: 10px; flex-wrap: nowrap; min-height: 64px; }
+.house-ask .btn.round { flex: none; }
+.house-ask .ask-txt { line-height: 1.2; min-width: 0; }
+.house-ask small { display: block; font-size: 16px; color: var(--soft); }
+.house-ask small b { color: #4a148c; }
+.ask-pet { width: 52px; height: 58px; object-fit: contain; flex: none; }
+.tray-item.held { border-color: var(--star); background: #fffbea; transform: scale(1.06); }
+.house:has(~ .tray) { width: min(100%, 480px, (100vh - 335px) * .779); min-width: 230px; }
+.house ~ .tray { min-height: 96px; align-items: center; }
+.house ~ .tray .tray-item { width: min(96px, 27vw); }
+.vet-card { display: flex; align-items: center; gap: 16px; max-width: 460px; margin: 0 auto 16px; background: #fff; border: 4px solid #4db6ac; border-radius: 22px; padding: 10px 18px; }
+.vet-card img { width: 96px; height: 96px; object-fit: contain; flex: none; }
+.vet-card b { font-size: clamp(21px, 5.4vw, 28px); font-weight: 900; line-height: 1.3; }
+.vet-card .blank { color: #ab47bc; white-space: nowrap; }
+.vet-card .blank.filled { color: var(--ok); }
+.choice:has(.part-label) { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.choice:has(.part-label) .pic-img { flex: 1; min-height: 0; width: auto; height: auto; max-width: 100%; object-fit: contain; }
+.part-label { flex: none; font-size: 20px; font-weight: 800; line-height: 1.2; }
+.tf-pic { margin-bottom: 18px; }
+.tf-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 460px; margin: 0 auto; }
+.tf-btn { display: flex; flex-direction: column; align-items: center; background: #fff; border: 4px solid currentColor; border-radius: 22px; padding: 10px; box-shadow: var(--shadow); font: inherit; cursor: pointer; }
+.tf-btn.yes { color: #2e7d32; } .tf-btn.no { color: #c62828; }
+.tf-btn span { font-size: 38px; line-height: 1; } .tf-btn b { font-size: 24px; } .tf-btn small { font-size: 16px; color: var(--soft); }
+.tf-btn:active { transform: scale(.96); }
+.tf-btn.right { background: #e8f5e9; } .tf-btn.wrong { opacity: .45; }
+.say-bubble s { opacity: .5; font-size: .8em; }

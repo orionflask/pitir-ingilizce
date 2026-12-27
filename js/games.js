@@ -440,12 +440,12 @@ const Games = (() => {
     let r = 0, mistakes = 0;
     function round() {
       const target = rounds[r];
-      const opts = choicesFor(target, list, 3);
+      const opts = opt.choices ? opt.choices(target) : choicesFor(target, list, 3);
       let missed = false, locked = false;
       body.innerHTML = `
         <div class="ask"><button class="btn round huge speak-btn" aria-label="Tekrar dinle">🔊</button><span class="ask-txt">${opt.hint}</span></div>
         ${opt.extra ? opt.extra(target) : ''}
-        <div class="choices n3">${opts.map((o, k) => `<button class="choice" data-k="${k}">${Pics.html(o.pic || 'img:' + o.img)}</button>`).join('')}</div>`;
+        <div class="choices n3">${opts.map((o, k) => `<button class="choice" data-k="${k}">${Pics.html(o.pic || 'img:' + o.img)}${o.label ? `<span class="part-label">${o.label}</span>` : ''}</button>`).join('')}</div>`;
       const speak = () => opt.speak(target, body);
       body.querySelector('.speak-btn').onclick = () => opt.speak(target, body, true);
       body.querySelectorAll('.choice').forEach(b => b.onclick = async () => {
@@ -456,7 +456,7 @@ const Games = (() => {
           Sfx.play('ok');
           markDot(el, r, !missed);
           Speech.stop && Speech.stop();
-          await opt.right(target, body);
+          await opt.right(target, body, !missed);
           await wait(450);
           if (!alive(body)) return;
           r++;
@@ -766,6 +766,201 @@ const Games = (() => {
     round();
   }
 
+  // ---------- Tema 5: açık ev ----------
+  const px = (v, all) => (100 * v / all).toFixed(2) + '%';
+  // [resim, orta x, alt y, genişlik] → evin içinde bir eşya
+  const houseItem = (img, [x, b, w], cls = '', label = '') =>
+    `<button class="room-item house-item ${cls}" ${label ? `aria-label="${label}"` : 'tabindex="-1" aria-hidden="true"'} style="left:${px(x - w / 2, HOUSE_W)};bottom:${px(HOUSE_H - b, HOUSE_H)};width:${px(w, HOUSE_W)}"><img src="img/cut/${img}.webp" alt="" draggable="false"></button>`;
+  const houseHtml = inner => `<div class="house"><img class="house-bg" src="img/open_house.webp" alt="" draggable="false"><div class="house-items">${inner}</div>
+    ${Object.entries(ROOMS).map(([id, [say, l, t, r, b]]) => `<button class="house-room" data-room="${id}" aria-label="${say}" style="left:${px(l, HOUSE_W)};top:${px(t, HOUSE_H)};width:${px(r - l, HOUSE_W)};height:${px(b - t, HOUSE_H)}"></button>`).join('')}</div>`;
+  function wrongRoom(b) {
+    b.classList.add('wrong'); shake(b); Sfx.play('bad');
+    setTimeout(() => b.classList.remove('wrong'), 700);
+  }
+
+  // ---------- Evimi Kur: önce eşyayı seç, sonra odasına dokun ----------
+  function myhouse(el, tp, done) {
+    const used = [];
+    const list = shuffle(MY_HOUSE.map(([en, img, rooms]) => {
+      const free = Object.keys(rooms).filter(id => Object.keys(rooms).length === 1 || !used.includes(id));
+      const room = shuffle(free)[0];
+      if (Object.keys(rooms).length > 1) used.push(room);
+      return { en, img, room, pos: rooms[room], not: (tp.items.find(it => it.en === en) || {}).not };
+    }));
+    const body = header(el, '🏠 Evimi Kur', list.length);
+    body.innerHTML = `
+      <div class="ask house-ask"><button class="btn round speak-btn" aria-label="Tekrar dinle">🔊</button><button class="btn round slow-btn" aria-label="Yavaş dinle">🐢</button><span class="ask-txt"></span></div>
+      ${houseHtml('')}
+      <div class="tray"></div>`;
+    const house = body.querySelector('.house'), tray = body.querySelector('.tray'), txt = body.querySelector('.ask-txt');
+    let r = 0, mistakes = 0;
+    function round() {
+      const target = list[r], say = `Put the ${target.en} ${ROOMS[target.room][0]}!`;
+      const opts = shuffle([target, ...shuffle(list.filter(x => x !== target && !clash({ en: x.en, not: x.not }, target))).slice(0, 2)]);
+      let missed = false, locked = false, held = false;
+      const miss = () => { if (!missed) mistakes++; missed = true; };
+      txt.textContent = 'Dinle, eşyayı seç!';
+      tray.innerHTML = opts.map((o, k) => `<button class="tray-item" data-k="${k}" aria-label="${o.en}"><img src="img/cut/${o.img}.webp" alt="" draggable="false"></button>`).join('');
+      const speak = () => Speech.say(say);
+      body.querySelector('.speak-btn').onclick = speak;
+      body.querySelector('.slow-btn').onclick = () => Speech.say(say, { slow: true });
+      tray.querySelectorAll('.tray-item').forEach(b => b.onclick = () => {
+        if (locked || held) return;
+        if (opts[+b.dataset.k] === target) {
+          held = true;
+          b.classList.add('held');
+          tray.querySelectorAll('.tray-item').forEach(x => { if (x !== b) x.disabled = true; });
+          Sfx.play('flip');
+          txt.innerHTML = 'Şimdi evde <b>odasına</b> dokun!';
+        } else {
+          miss();
+          b.classList.add('wrong'); b.disabled = true;
+          shake(b); Sfx.play('bad');
+          setTimeout(() => { if (!held && alive(body)) speak(); }, 500);
+        }
+      });
+      house.querySelectorAll('.house-room').forEach(b => b.onclick = async () => {
+        if (locked) return;
+        if (!held) { shake(tray); txt.innerHTML = 'Önce <b>eşyayı</b> seç!'; return; }
+        if (b.dataset.room !== target.room) { miss(); wrongRoom(b); setTimeout(() => { if (!locked && alive(body)) speak(); }, 500); return; }
+        locked = true;
+        tray.querySelector('.held').classList.add('gone');
+        house.querySelector('.house-items').insertAdjacentHTML('beforeend', houseItem(target.img, target.pos, 'pop-in', target.en));
+        const line = `The ${target.en} is ${ROOMS[target.room][0]}.`;
+        house.querySelector('.house-items').lastElementChild.onclick = () => Speech.say(line);
+        Sfx.play('ok');
+        Store.markWord(target.en, !missed);
+        markDot(el, r, !missed);
+        txt.innerHTML = `<b>${line}</b>`;
+        await Speech.say(line);
+        await wait(400);
+        if (!alive(body)) return;
+        r++;
+        if (r < list.length) round(); else finale();
+      });
+      setTimeout(() => { if (alive(body)) speak(); }, 250);
+    }
+    function finale() {
+      house.classList.add('ready');
+      body.querySelector('.house-ask').innerHTML = '<span><b>This is my house!</b> Eşyalara dokun, dinle.</span>';
+      tray.innerHTML = '<button class="btn primary big-btn">✅ Bitti!</button>';
+      tray.querySelector('button').onclick = () => done(starsFor(mistakes, list.length));
+      Speech.say('This is my house!');
+    }
+    round();
+  }
+
+  // ---------- Kedi Nerede?: cümleyi dinle, evde doğru yere dokun ----------
+  function petwhere(el, tp, done) {
+    const N = 8;
+    const pets = shuffle(['cat', 'dog', 'rabbit', 'bird', 'cat', 'dog', 'rabbit', 'bird']);
+    const rounds = shuffle(PET_SPOTS).slice(0, N - 1).map(([say, room, x, b], k) => ({ pet: pets[k], say, room, x, b }));
+    rounds.push({ pet: 'goldfish', say: "It's on the table.", room: 'dining', x: 265, b: 618 });
+    const list = shuffle(rounds);
+    const body = header(el, '🐈 Kedi Nerede?', list.length);
+    const base = MY_HOUSE.slice(0, 3).map(([, img, rooms]) => houseItem(img, Object.values(rooms)[0])).join('');
+    body.innerHTML = `<div class="ask house-ask"></div>${houseHtml(base + '<span class="pet-slot"></span>')}`;
+    const ask = body.querySelector('.ask'), slot = body.querySelector('.pet-slot');
+    let r = 0, mistakes = 0;
+    function round() {
+      const t = list[r], q = `Where is the ${t.pet}?`;
+      let missed = false, locked = false;
+      slot.innerHTML = '';
+      ask.innerHTML = `<button class="btn round speak-btn" aria-label="Tekrar dinle">🔊</button><button class="btn round slow-btn" aria-label="Yavaş dinle">🐢</button>
+        <img class="ask-pet" src="img/cut/${t.pet}.webp" alt=""><span class="ask-txt"><b>${q}</b><small>Dinle, evde yerine dokun!</small></span>`;
+      const small = ask.querySelector('small');
+      const speak = () => Speech.say(`${q} ${t.say}`);
+      ask.querySelector('.speak-btn').onclick = speak;
+      ask.querySelector('.slow-btn').onclick = () => Speech.say(t.say, { slow: true });
+      body.querySelectorAll('.house-room').forEach(b => b.onclick = async () => {
+        if (locked) return;
+        if (b.dataset.room !== t.room) {
+          if (!missed) mistakes++;
+          missed = true;
+          wrongRoom(b);
+          small.innerHTML = `<b>${t.say}</b>`; // yanlışta cümle yazılı da görünür
+          setTimeout(() => { if (!locked && alive(body)) Speech.say(t.say); }, 500);
+          return;
+        }
+        locked = true;
+        slot.innerHTML = houseItem(t.pet, [t.x, t.b, PET_SIZE[t.pet]], 'pop-in');
+        small.innerHTML = `<b>${t.say}</b>`;
+        Sfx.play('ok');
+        markDot(el, r, !missed);
+        await Speech.say(t.say);
+        await wait(700);
+        if (!alive(body)) return;
+        r++;
+        if (r < list.length) round(); else done(starsFor(mistakes, list.length));
+      });
+      setTimeout(() => { if (alive(body)) speak(); }, 250);
+    }
+    round();
+  }
+
+  // ---------- Veteriner: hayvanın hangi parçası var? ----------
+  const vetQ = pet => `What has a ${pet} got?`;
+  const vetA = (pet, part) => `A ${pet} has got ${VET_PARTS[part][1]}.`;
+  function vet(el, tp, done) {
+    const part = k => ({ key: k, pic: VET_PARTS[k][0], label: VET_PARTS[k][1] });
+    pickRounds(el, '🩺 Veteriner', VET.map(([pet, k, wrong]) => Object.assign(part(k), { pet, wrong })), {
+      max: 8,
+      hint: 'Bu hayvanın nesi var? Doğru resme dokun!',
+      choices: t => shuffle([t, ...shuffle(t.wrong).slice(0, 2).map(part)]),
+      extra: t => `<div class="vet-card"><img src="img/cut/${t.pet}.webp" alt=""><b>A ${t.pet} has got <span class="blank">?</span></b></div>`,
+      speak: t => Speech.say(vetQ(t.pet)),
+      right: async (t, body, ok) => {
+        body.querySelector('.blank').textContent = t.label;
+        body.querySelector('.blank').classList.add('filled');
+        Store.markWord(t.key, ok);
+        await Speech.say(vetA(t.pet, t.key));
+      },
+    }, done);
+  }
+
+  // ---------- Doğru mu?: resim + cümle ----------
+  function truefalse(el, tp, done) {
+    const N = 8;
+    const flags = shuffle(Array.from({ length: N }, (_, k) => k % 2 === 0));
+    const list = shuffle(TRUE_FALSE).slice(0, N).map(([img, yes, no], k) => ({ img, yes, say: flags[k] ? yes : no, ok: flags[k] }));
+    const body = header(el, '✅ Doğru mu?', list.length);
+    let r = 0, mistakes = 0;
+    function round() {
+      const t = list[r];
+      let missed = false, locked = false;
+      body.innerHTML = `
+        <div class="read-pic tf-pic">${Pics.html('img:' + t.img)}</div>
+        <div class="say-bubble"><b>${App.esc(t.say)}</b><button class="btn round slow-say" aria-label="Dinle">🔊</button></div>
+        <div class="tf-btns"><button class="tf-btn yes" data-v="1"><span>✔</span><b>True</b><small>Doğru</small></button><button class="tf-btn no" data-v="0"><span>✘</span><b>False</b><small>Yanlış</small></button></div>`;
+      const speak = () => Speech.say(t.say);
+      body.querySelector('.slow-say').onclick = speak;
+      body.querySelector('.read-pic').onclick = speak;
+      body.querySelectorAll('.tf-btn').forEach(b => b.onclick = async () => {
+        if (locked) return;
+        if ((b.dataset.v === '1') === t.ok) {
+          locked = true;
+          b.classList.add('right');
+          Sfx.play('ok');
+          markDot(el, r, !missed);
+          // Yanlış cümlenin ardından doğrusu yazılır ve okunur
+          if (!t.ok) body.querySelector('.say-bubble b').innerHTML = `<s>${App.esc(t.say)}</s><br>${App.esc(t.yes)}`;
+          await Speech.say(t.yes);
+          await wait(600);
+          if (!alive(body)) return;
+          r++;
+          if (r < list.length) round(); else done(starsFor(mistakes, list.length));
+        } else {
+          if (!missed) mistakes++;
+          missed = true;
+          b.classList.add('wrong'); b.disabled = true;
+          shake(b); Sfx.play('bad');
+        }
+      });
+      setTimeout(() => { if (alive(body)) speak(); }, 250);
+    }
+    round();
+  }
+
   // Kayıtlı sesler için: uygulamanın okuyabileceği tüm sabit metinler (tools/voices.py kullanır).
   // Yeni bir Speech.say metni eklenince buraya da ekle; ad gibi değişken metinler cihaz sesiyle okunur.
   function voiceTexts() {
@@ -782,6 +977,12 @@ const Games = (() => {
     TREE_ASK.forEach(q => { add(treeQ(q)); add(treeA(q)); });
     MUMS.forEach(m => add(m.say)); add("Yes! That's my mum!");
     DRESS.forEach(s => add(s.say));
+    MY_HOUSE.forEach(([en, , rooms]) => Object.keys(rooms).forEach(id => { add(`Put the ${en} ${ROOMS[id][0]}!`); add(`The ${en} is ${ROOMS[id][0]}.`); }));
+    add('This is my house!');
+    Object.keys(PET_SIZE).forEach(p => { add(`Where is the ${p}?`); add(vetQ(p)); });
+    PET_SPOTS.forEach(([s]) => add(s)); add("It's on the table.");
+    VET.forEach(([p, k]) => add(vetA(p, k)));
+    TRUE_FALSE.forEach(([, y, n]) => { add(y); add(n); });
     Object.entries(DRESS_EN).forEach(([k, en]) => {
       add(en);
       add(k === 'umbrella' ? 'Take your umbrella!' : `Put on your ${en}!`);
@@ -799,5 +1000,5 @@ const Games = (() => {
     return [...out];
   }
 
-  return { learn, listen, read, memory, letter, keys, build, monster, who, dress, spell, tree, mum, stickerQuiz, talk, voiceTexts };
+  return { learn, listen, read, memory, letter, keys, build, monster, who, dress, spell, tree, mum, myhouse, petwhere, vet, truefalse, stickerQuiz, talk, voiceTexts };
 })();

@@ -1,4 +1,4 @@
-// Kitaptan alınan içerik (2. sınıf İngilizce, Tema 1–4). Ayrıntı: kitap-icerik.md
+// Kitaptan alınan içerik (2. sınıf İngilizce, Tema 1–5). Ayrıntı: kitap-icerik.md
 // Resim alanı `pic`: emoji metni, 'svg:ad' (pics.js), 'color:#hex', 'img:ad', 'num:N' (konu simgesi), 'count:N' (sayı + nesneler), 'day:N', 'letter:X'
 const THEMES = [
   {
@@ -20,6 +20,11 @@ const THEMES = [
     id: 't4', no: 4, title: 'Aile Hayatı', en: 'Family Life', pic: '👨‍👩‍👧‍👦', color: '#66bb6a',
     pages: 's. 59–74',
     topics: ['family', 'whois', 'looks', 'abc4'],
+  },
+  {
+    id: 't5', no: 5, title: 'Evler ve Mahalleler', en: 'Homes & Neighbourhoods', pic: '🏡', color: '#ff8a65',
+    pages: 's. 75–90',
+    topics: ['home', 'homethings', 'pets', 'where', 'abc5'],
   },
 ];
 
@@ -317,6 +322,83 @@ const TOPICS = {
       { en: 'pupil', tr: 'öğrenci', pic: 'img:pupil', letter: 'P' },
     ],
   },
+  home: {
+    title: 'Evim', en: 'My House', pic: 'img:house',
+    games: ['learn', 'listen', 'memory', 'read'],
+    items: [
+      { en: 'house', tr: 'ev', pic: 'img:house' },
+      { en: 'sitting room', tr: 'oturma odası', pic: 'img:sitting_room' },
+      { en: 'dining room', tr: 'yemek odası', pic: 'img:dining_room' },
+      { en: 'kitchen', tr: 'mutfak', pic: 'img:kitchen' },
+      { en: 'bedroom', tr: 'yatak odası', pic: 'img:bedroom' },
+      { en: 'bathroom', tr: 'banyo', pic: 'img:home_bathroom' },
+      { en: 'balcony', tr: 'balkon', pic: 'img:balcony' },
+      { en: 'garden', tr: 'bahçe', pic: 'img:home_garden' },
+    ],
+  },
+  homethings: {
+    title: 'Ev Eşyaları', en: 'House Furniture', pic: 'img:sofa',
+    games: ['learn', 'listen', 'memory', 'read', 'myhouse'],
+    items: [
+      { en: 'sofa', tr: 'kanepe', pic: 'img:sofa' },
+      { en: 'bed', tr: 'yatak', pic: 'img:bed' },
+      { en: 'table', tr: 'masa', pic: 'img:dining_table', not: ['coffee table'] },
+      { en: 'chair', tr: 'sandalye', pic: 'img:chair' },
+      { en: 'coffee table', tr: 'sehpa', pic: 'img:coffee_table', not: ['table'] },
+      { en: 'doorbell', tr: 'kapı zili', pic: 'img:doorbell' },
+      { en: 'dollhouse', tr: 'oyuncak bebek evi', pic: 'img:dollhouse' },
+    ],
+  },
+  // Parçalarda `not`: resminde o parça görünen hayvanlar yanlış şık olmasın
+  pets: {
+    title: 'Evcil Hayvanlar', en: 'Pets', pic: 'img:dog',
+    games: ['learn', 'listen', 'memory', 'read', 'spell', 'vet'],
+    items: [
+      { en: 'dog', tr: 'köpek', pic: 'img:dog' },
+      { en: 'cat', tr: 'kedi', pic: 'img:cat' },
+      { en: 'rabbit', tr: 'tavşan', pic: 'img:rabbit' },
+      { en: 'bird', tr: 'kuş', pic: 'img:bird' },
+      { en: 'goldfish', tr: 'japon balığı', pic: 'img:goldfish' },
+      { en: 'paw', tr: 'pati', pic: 'img:paw', not: ['dog', 'cat', 'rabbit', 'claw', 'tail'] },
+      { en: 'claw', tr: 'pençe', pic: 'img:claw', not: ['cat', 'dog', 'rabbit', 'bird', 'paw'] },
+      { en: 'tail', tr: 'kuyruk', pic: 'img:tail', not: ['dog', 'cat', 'bird', 'goldfish', 'paw', 'whiskers'] },
+      { en: 'beak', tr: 'gaga', pic: 'img:beak', not: ['bird'] },
+      { en: 'whiskers', tr: 'kedi bıyığı', pic: 'img:whiskers', not: ['cat', 'dog', 'rabbit', 'tail'] },
+    ],
+  },
+  where: {
+    title: 'Nerede?', en: 'Where is it?', pic: 'img:where_cat', phrases: true,
+    games: ['learn', 'listen', 'read', 'petwhere', 'truefalse'],
+    items: [
+      { en: 'Where is the cat?', tr: 'Kedi nerede?', pic: 'img:where_cat' },
+      { en: "It's on the sofa.", tr: 'Kanepenin üstünde.', pic: 'img:on_sofa' },
+      { en: "It's in the kitchen.", tr: 'Mutfakta.', pic: 'img:in_kitchen' },
+      { en: "It's on the balcony.", tr: 'Balkonda.', pic: 'img:on_balcony' },
+      { en: 'There is a bed in the bedroom.', tr: 'Yatak odasında bir yatak var.', pic: 'img:bedroom' },
+      { en: 'There are three rabbits in the garden.', tr: 'Bahçede üç tavşan var.', pic: 'img:three_rabbits' },
+      { en: "We've got a big house.", tr: 'Büyük bir evimiz var.', pic: 'img:house' },
+      { en: "We've got two pets.", tr: 'İki evcil hayvanımız var.', pic: 'img:two_pets', not: ['I love my dog.'] },
+      { en: 'I love my dog.', tr: 'Köpeğimi seviyorum.', pic: 'img:love_pets' },
+    ],
+  },
+  abc5: {
+    title: 'Harfler Q–V', en: 'Letters Q to V', pic: 'letter:Q–V',
+    games: ['learn', 'listen', 'letter'],
+    items: [
+      { en: 'question', tr: 'soru', pic: 'img:question', letter: 'Q' },
+      { en: 'quiet', tr: 'sessiz', pic: 'img:be_quiet', letter: 'Q' },
+      { en: 'rabbit', tr: 'tavşan', pic: 'img:rabbit', letter: 'R' },
+      { en: 'red', tr: 'kırmızı', pic: 'img:colour_red', letter: 'R' },
+      { en: 'scissors', tr: 'makas', pic: 'img:scissors', letter: 'S' },
+      { en: 'sofa', tr: 'kanepe', pic: 'img:sofa', letter: 'S' },
+      { en: 'teacher', tr: 'öğretmen', pic: 'img:teacher', letter: 'T' },
+      { en: 'tail', tr: 'kuyruk', pic: 'img:tail', letter: 'T' },
+      { en: 'umbrella', tr: 'şemsiye', pic: 'img:umbrella', letter: 'U' },
+      { en: 'uniform', tr: 'okul forması', pic: 'img:uniform', letter: 'U' },
+      { en: 'van', tr: 'minibüs, kamyonet', pic: 'img:van', letter: 'V' },
+      { en: 'vase', tr: 'vazo', pic: 'img:vase', letter: 'V' },
+    ],
+  },
 };
 
 // Konuşalım: baykuş Ollie soruyor, çocuk cevabı seçiyor. `pic` sorunun yanında gösterilen resim.
@@ -441,6 +523,34 @@ const TALKS = {
     { q: 'Do you love your family?', tr: 'Aileni seviyor musun?', pic: 'img:fam_love', a: 'Yes! I love my family.', aTr: 'Evet! Ailemi seviyorum.', wrong: ["No, it isn't.", "It's Monday."] },
     { q: 'Oh! It is nice to see you here.', tr: 'Aa! Seni burada görmek ne güzel.', pic: 'img:fam_grandmother', a: 'Hello, grandma!', aTr: 'Merhaba, büyükanne!', wrong: ['Nine caps.', "It's a dress."] },
   ],
+  t5: [
+    { q: 'Where is the cat?', tr: 'Kedi nerede?', pic: 'img:on_sofa', a: "It's on the sofa.", aTr: 'Kanepenin üstünde.', wrong: ["It's in the garden.", "It's on the balcony."] },
+    { q: 'Where is the dog?', tr: 'Köpek nerede?', pic: 'img:in_kitchen', a: "It's in the kitchen.", aTr: 'Mutfakta.', wrong: ["It's in the bathroom.", "It's on the balcony."] },
+    { q: 'Where is the bird?', tr: 'Kuş nerede?', pic: 'img:on_balcony', a: "It's on the balcony.", aTr: 'Balkonda.', wrong: ["It's in the kitchen.", "It's in the bathroom."] },
+    { q: 'Where are the rabbits?', tr: 'Tavşanlar nerede?', pic: 'img:three_rabbits', a: "They're in the garden.", aTr: 'Bahçedeler.', wrong: ["They're in the kitchen.", "They're on the sofa."] },
+    { q: 'Where is the bed?', tr: 'Yatak nerede?', pic: 'img:bedroom', a: "It's in the bedroom.", aTr: 'Yatak odasında.', wrong: ["It's in the kitchen.", "It's in the garden."] },
+    { q: 'Where is the sofa?', tr: 'Kanepe nerede?', pic: 'img:sitting_room', a: "It's in the sitting room.", aTr: 'Oturma odasında.', wrong: ["It's in the bathroom.", "It's on the balcony."] },
+    { q: 'What is this?', tr: 'Bu ne?', pic: 'img:kitchen', a: "It's a kitchen.", aTr: 'Bu bir mutfak.', wrong: ["It's a bathroom.", "It's a bedroom."] },
+    { q: 'What is this?', tr: 'Bu ne?', pic: 'img:home_bathroom', a: "It's a bathroom.", aTr: 'Bu bir banyo.', wrong: ["It's a kitchen.", "It's a balcony."] },
+    { q: 'What is this?', tr: 'Bu ne?', pic: 'img:dining_room', a: "It's a dining room.", aTr: 'Bu bir yemek odası.', wrong: ["It's a bathroom.", "It's a garden."] },
+    { q: 'What is this?', tr: 'Bu ne?', pic: 'img:coffee_table', a: "It's a coffee table.", aTr: 'Bu bir sehpa.', wrong: ["It's a sofa.", "It's a bed."] },
+    { q: 'Is this a sofa?', tr: 'Bu bir kanepe mi?', pic: 'img:sofa', a: 'Yes, it is.', aTr: 'Evet, öyle.', wrong: ["No, it isn't."] },
+    { q: 'Is this a bedroom?', tr: 'Burası yatak odası mı?', pic: 'img:kitchen', a: "No, it isn't.", aTr: 'Hayır, değil.', wrong: ['Yes, it is.'] },
+    { q: 'Is it a rabbit?', tr: 'Bu bir tavşan mı?', pic: 'img:goldfish', a: "No, it isn't.", aTr: 'Hayır, değil.', wrong: ['Yes, it is.'] },
+    { q: 'How many rabbits are there?', tr: 'Kaç tavşan var?', pic: 'img:three_rabbits', a: 'There are three rabbits.', aTr: 'Üç tavşan var.', wrong: ['There are seven rabbits.', 'There are ten rabbits.'] },
+    { q: 'How many pets have you got?', tr: 'Kaç evcil hayvanın var?', pic: 'img:two_pets', a: "I've got two pets.", aTr: 'İki evcil hayvanım var.', wrong: ["I've got five pets.", "I've got a big house."] },
+    { q: 'Have you got a pet?', tr: 'Evcil hayvanın var mı?', pic: 'img:love_pets', a: "Yes, I've got a dog.", aTr: 'Evet, bir köpeğim var.', wrong: ["Yes, I've got a goldfish.", "It's a kitchen."] },
+    { q: 'Has a bird got a beak?', tr: 'Kuşun gagası var mı?', pic: 'img:bird', a: 'Yes, it has.', aTr: 'Evet, var.', wrong: ["No, it hasn't."] },
+    { q: 'Has a fish got paws?', tr: 'Balığın patileri var mı?', pic: 'img:goldfish', a: "No, it hasn't.", aTr: 'Hayır, yok.', wrong: ['Yes, it has.'] },
+    { q: 'What has a cat got?', tr: 'Kedinin nesi var?', pic: 'img:cat', a: 'A cat has got whiskers.', aTr: 'Kedinin bıyıkları var.', wrong: ['A cat has got a beak.', 'A cat has got a red hat.'] },
+    { q: 'What has a dog got?', tr: 'Köpeğin nesi var?', pic: 'img:dog', a: 'A dog has got paws.', aTr: 'Köpeğin patileri var.', wrong: ['A dog has got a beak.', 'A dog has got glasses.'] },
+    { q: 'What colour is the goldfish?', qSay: 'What color is the goldfish?', tr: 'Japon balığı ne renk?', pic: 'img:goldfish', a: "It's orange.", aTr: 'Turuncu.', wrong: ["It's purple.", "It's black."] },
+    { q: 'What colour is the sofa?', qSay: 'What color is the sofa?', tr: 'Kanepe ne renk?', pic: 'img:sofa', a: "It's red.", aTr: 'Kırmızı.', wrong: ["It's green.", "It's white."] },
+    { q: "I've got a new dollhouse. Come and see!", tr: 'Yeni bir oyuncak evim var. Gel de gör!', pic: 'img:dollhouse', a: "Wow! It's beautiful!", aTr: 'Vay! Çok güzel!', wrong: ["It's raining.", "She's my mother."] },
+    { q: 'Oh, there is a doorbell here!', tr: 'Aa, burada bir kapı zili var!', pic: 'img:doorbell', a: "Let's open the door!", aTr: 'Hadi kapıyı açalım!', wrong: ["It's a goldfish.", "I'm eight."] },
+    { q: 'Shh! Be quiet! The cat is on the bed.', tr: 'Şşş! Sessiz ol! Kedi yatağın üstünde.', pic: 'img:be_quiet', a: "OK. I'm quiet.", aTr: 'Tamam. Sessizim.', wrong: ["It's a sofa.", "It's hot."] },
+    { q: 'Have you got a big house?', tr: 'Büyük bir evin var mı?', pic: 'img:house', a: "Yes. We've got a big house.", aTr: 'Evet. Büyük bir evimiz var.', wrong: ["He's my brother.", "It's Monday today."] },
+  ],
 };
 
 // Soy Ağacı (kitap s.64, 66). Adlar kolay okunsun diye İngilizce. Sıra 0 büyükler, 1 anne-baba, 2 çocuklar.
@@ -468,6 +578,59 @@ const MUMS = [
   { img: 'mum_glasses', say: 'My mum has got short black hair and glasses.', tr: 'Annemin kısa siyah saçı ve gözlüğü var.' },
   { img: 'mum_curly', say: 'My mum has got curly brown hair.', tr: 'Annemin kıvırcık kahverengi saçı var.' },
   { img: 'mum_scarf', say: 'My mum has got a blue scarf.', tr: 'Annemin mavi bir eşarbı var.' },
+];
+
+// Açık ev (Evimi Kur, Kedi Nerede?): img/open_house.webp 896×1150. Ölçüler resim pikselidir.
+const HOUSE_W = 896, HOUSE_H = 1150;
+// id: [okunuş, sol, üst, sağ, alt]
+const ROOMS = {
+  bedroom: ['in the bedroom', 80, 163, 440, 428], bathroom: ['in the bathroom', 460, 163, 820, 428],
+  dining: ['in the dining room', 80, 447, 440, 718], balcony: ['on the balcony', 460, 447, 820, 718],
+  sitting: ['in the sitting room', 80, 737, 440, 1004], kitchen: ['in the kitchen', 460, 737, 820, 1004],
+  garden: ['in the garden', 0, 1022, 896, 1150],
+};
+// Evimi Kur (kitap s. 90, 119, 121): [eşya, resim, {oda: [orta x, alt y, genişlik]}]; birden çok oda varsa biri rastgele seçilir
+const MY_HOUSE = [
+  ['bed', 'bed', { bedroom: [330, 424, 215] }],
+  ['table', 'dining_table', { dining: [265, 712, 240] }],
+  ['sofa', 'sofa', { sitting: [325, 960, 215] }],
+  ['coffee table', 'coffee_table', { sitting: [262, 1002, 120] }],
+  ['chair', 'chair', { kitchen: [640, 998, 85], balcony: [640, 714, 85], garden: [440, 1144, 75] }],
+  ['dollhouse', 'dollhouse', { bedroom: [116, 424, 66], kitchen: [560, 1000, 90], garden: [440, 1146, 90] }],
+];
+// Kedi Nerede? (kitap s. 78–79, 88–89): [cümle, dokunulacak oda, orta x, alt y]. Balık kavanozda olduğu için yalnız masada.
+const PET_SPOTS = [
+  ["It's in the bedroom.", 'bedroom', 400, 426], ["It's in the bathroom.", 'bathroom', 740, 424], ["It's in the dining room.", 'dining', 120, 714],
+  ["It's on the balcony.", 'balcony', 640, 712], ["It's in the sitting room.", 'sitting', 210, 1002], ["It's in the kitchen.", 'kitchen', 640, 998],
+  ["It's in the garden.", 'garden', 440, 1146], ["It's on the sofa.", 'sitting', 330, 925], ["It's on the bed.", 'bedroom', 330, 362],
+];
+const PET_SIZE = { cat: 66, dog: 74, rabbit: 64, bird: 58, goldfish: 62 };
+
+// Veteriner (kitap s. 82–83): [hayvan, doğru parça, yanlışlar]. O hayvanda gerçekten olan parça yanlış şık yazılmaz.
+const VET_PARTS = {
+  paw: ['img:paw', 'paws'], claw: ['img:claw', 'claws'], tail: ['img:tail', 'a tail'], beak: ['img:beak', 'a beak'], whiskers: ['img:whiskers', 'whiskers'],
+  hat: ['img:hat', 'a hat'], glasses: ['img:glasses', 'glasses'], shoes: ['img:shoes', 'shoes'], umbrella: ['img:umbrella', 'an umbrella'],
+};
+const VET = [
+  ['bird', 'beak', ['paw', 'whiskers', 'glasses']], ['bird', 'tail', ['paw', 'whiskers', 'hat']],
+  ['cat', 'claw', ['beak', 'shoes', 'umbrella']], ['cat', 'whiskers', ['beak', 'hat', 'glasses']],
+  ['dog', 'paw', ['beak', 'umbrella', 'shoes']], ['dog', 'tail', ['beak', 'glasses', 'hat']],
+  ['rabbit', 'whiskers', ['beak', 'umbrella', 'glasses']], ['rabbit', 'paw', ['beak', 'hat', 'umbrella']],
+  ['goldfish', 'tail', ['beak', 'paw', 'claw', 'whiskers']],
+];
+
+// Doğru mu? (öğretmen kılavuzu s. 85, çalışma kitabı s. 48): [resim, doğru cümle, yanlış cümle]
+const TRUE_FALSE = [
+  ['in_kitchen', 'The dog is in the kitchen.', 'The dog is in the bathroom.'],
+  ['on_sofa', 'The cat is on the sofa.', 'The cat is on the bed.'],
+  ['on_balcony', 'The bird is on the balcony.', 'The bird is in the kitchen.'],
+  ['three_rabbits', 'There are three rabbits.', 'There are five rabbits.'],
+  ['two_pets', 'There are two pets.', 'There are four pets.'],
+  ['five_books', 'There are five books.', 'There are three books.'],
+  ['three_pencils', 'There are three pencils.', 'There are ten pencils.'],
+  ['bedroom', 'There is a bed in the bedroom.', 'There is a sofa in the bedroom.'],
+  ['home_bathroom', 'This is a bathroom.', 'This is a kitchen.'],
+  ['goldfish', 'The goldfish is orange.', 'The goldfish is blue.'],
 ];
 
 // Canavarı Bul (kitap s.54): canavar kendini anlatır, çocuk doğru canavarı seçer. `say` resimle birebir uyumlu olmalı.
@@ -503,7 +666,9 @@ const STICKERS = [['🐶', 'dog'], ['🐱', 'cat'], ['🐰', 'rabbit'], ['🦊',
   ['🐯', 'tiger'], ['🦁', 'lion'], ['🐮', 'cow'], ['🐷', 'pig'], ['🐸', 'frog'], ['🐵', 'monkey'],
   ['🐧', 'penguin'], ['🐤', 'chick'], ['🦄', 'unicorn'], ['🐝', 'bee'], ['🦋', 'butterfly'], ['🐢', 'turtle'],
   ['🐙', 'octopus'], ['🦀', 'crab'], ['🐬', 'dolphin'], ['🐳', 'whale'], ['🦖', 'dinosaur'], ['🐲', 'dragon'],
-  ['🦒', 'giraffe'], ['🦓', 'zebra'], ['🦔', 'hedgehog'], ['🦩', 'flamingo']];
+  ['🦒', 'giraffe'], ['🦓', 'zebra'], ['🦔', 'hedgehog'], ['🦩', 'flamingo'],
+  ['🐘', 'elephant'], ['🦉', 'owl'], ['🐍', 'snake'], ['🦈', 'shark'], ['🦜', 'parrot'], ['🐪', 'camel'],
+  ['🐺', 'wolf'], ['🐿️', 'squirrel'], ['🦢', 'swan'], ['🐌', 'snail'], ['🐞', 'ladybird'], ['🦘', 'kangaroo']];
 const STARS_PER_STICKER = 5;
 
 const GAMES = {
@@ -520,4 +685,8 @@ const GAMES = {
   spell: { title: 'Harfleri Diz', icon: '🔠', desc: 'Harfleri sırayla dokun', max: 3 },
   tree: { title: 'Soy Ağacı', icon: '🌳', desc: 'Aileden kimi arıyor?', max: 3 },
   mum: { title: 'Annemi Bul', icon: '👩', desc: 'Dinle, doğru anneyi seç', max: 3 },
+  myhouse: { title: 'Evimi Kur', icon: '🏠', desc: 'Eşyayı duyduğun odaya koy', max: 3 },
+  petwhere: { title: 'Kedi Nerede?', icon: '🐈', desc: 'Dinle, evde doğru yere dokun', max: 3 },
+  vet: { title: 'Veteriner', icon: '🩺', desc: 'Hayvanın nesi var?', max: 3 },
+  truefalse: { title: 'Doğru mu?', icon: '✅', desc: 'Resme bak, doğru mu yanlış mı?', max: 3 },
 };

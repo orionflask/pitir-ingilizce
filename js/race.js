@@ -16,14 +16,19 @@ const Race = (() => {
     ['He is handsome.', "He's got short hair."], ['He is handsome.', "He's got blue eyes."], ['He is handsome.', 'He is tall.'], ['He is handsome.', "He's got glasses."],
     ["He's got short hair.", 'He is tall.'], ["He's got short hair.", 'He is short.'], ["He's got short hair.", "He's got blue eyes."], ["He's got short hair.", "He's got glasses."],
     ['She is beautiful.', "She's got long hair."], ['She is beautiful.', "She's got green eyes."], ["She's got long hair.", "She's got green eyes."],
+    ['dollhouse', 'sofa'], ['dollhouse', 'bed'], ['dollhouse', 'table'], ['dollhouse', 'chair'], ['dollhouse', 'coffee table'], ['doorbell', 'door'],
+    ['coffee table', 'table'], ['coffee table', 'desk'], ['table', 'desk'], ['coffee table', 'book'], ['coffee table', 'notebook'], ['sofa', 'chair'],
+    ['question', 'desk'], ['question', 'chair'], ['question', 'pencil'], ['question', 'table'], ['uniform', 'shirt'], ['uniform', 'T-shirt'], ['uniform', 'trousers'],
+    ['van', 'car'], ['bird', 'duck'], ['bird', 'owl'], ['teacher', 'board'], ['teacher', 'chalk'], ['umbrella', "It's raining."],
   ];
   // Resminde başka kelimeler de görünenler yanlış şık olmaz
   const NOT_WRONG = ['family', 'This is my family.', 'I love my family.', 'friend', "They're my friends.", 'body', 'head', 'face'];
   // Yalnız kendi konusundan yanlış şık alanlar (kırmızı ↔ elma gibi karışmasın)
-  const SOLO = ['colours', 'num1', 'num2'];
+  const SOLO = ['colours', 'num1', 'num2', 'home', 'where'];
   // Tek nesneli resimler: başka konuların sorularına da yanlış şık olabilir
-  const THINGS = ['objects', 'furniture', 'clothes', 'abc1', 'abc2', 'abc3', 'abc4'];
-  const NOT_THING = ['boy', 'kid', 'mum', 'pupil', 'doctor', 'listen', 'hair', 'head', 'nose', 'four', 'five', 'nine'];
+  const THINGS = ['objects', 'furniture', 'clothes', 'abc1', 'abc2', 'abc3', 'abc4', 'homethings', 'pets', 'abc5'];
+  const NOT_THING = ['boy', 'kid', 'mum', 'pupil', 'doctor', 'listen', 'hair', 'head', 'nose', 'four', 'five', 'nine',
+    'paw', 'claw', 'tail', 'beak', 'whiskers', 'question', 'quiet', 'teacher', 'red'];
 
   const learned = () => Object.keys(TOPICS).filter(id => Store.stars(id + ':learn') > 0);
   function pool() {

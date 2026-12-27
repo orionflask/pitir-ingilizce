@@ -69,7 +69,7 @@ const App = (() => {
             <span class="theme-prog"><span class="bar"><span style="width:${Math.round(100 * s.got / s.max)}%"></span></span>⭐ ${s.got} / ${s.max}</span>
           </a>`;
         }).join('')}
-        <div class="theme-card soon"><span class="theme-pic">🔒</span><span class="theme-txt"><small>Tema 5</small><b>Evler ve Mahalleler</b><i>Homes &amp; Neighbourhoods</i></span><span class="theme-prog">Yakında</span></div>
+        <div class="theme-card soon"><span class="theme-pic">🔒</span><span class="theme-txt"><small>Tema 6</small><b>Şehirde Yaşam ve Dünya</b><i>Life in the City &amp; the World</i></span><span class="theme-prog">Yakında</span></div>
       </section>
       <section class="home-links">
         ${(lock => `<a class="big-link ${lockCls(lock)}" href="#/yaris" ${lockAttr(lock)} style="--c:#e53935">🏎️ Araba Yarışı <b>${lock ? '🔒' : starRow(Store.stars(Race.stage().key))}</b></a>`)(raceLock())}
@@ -128,7 +128,7 @@ const App = (() => {
           </a>`;
         }).join('')}
         <a class="topic-card talk ${talkStars === 3 ? 'done' : ''} ${lockCls(talkLock)}" href="#/konus/${t.id}" ${lockAttr(talkLock)}>
-          <span class="topic-pic"><span class="pic-emoji">🦉💬</span></span>
+          <span class="topic-pic"><span class="pic-emoji multi">🦉💬</span></span>
           <b>Konuşalım</b><i>Let's talk!</i>
           <span class="topic-stars">${talkLock ? '🔒 Kilitli' : starRow(talkStars)}</span>
         </a>
