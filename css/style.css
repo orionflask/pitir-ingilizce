@@ -126,7 +126,7 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 @keyframes bob { 50% { transform: translateY(-8px) rotate(-4deg); } }
 .bubble {
   position: relative; background: #fff; border-radius: var(--r); padding: 16px 20px; font-size: 21px; line-height: 1.4;
-  box-shadow: var(--shadow); border: 3px solid var(--line); flex: 1;
+  box-shadow: var(--shadow); border: 3px solid var(--line); flex: 1; min-width: 0;
 }
 .bubble::before { content: ''; position: absolute; left: -14px; top: 30px; border: 10px solid transparent; border-right: 14px solid #fff; border-left: 0; }
 .name-form { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
