@@ -53,7 +53,7 @@ const App = (() => {
     const name = childName();
     el.innerHTML = `
       <section class="hello">
-        <div class="mascot bob" id="mascot">🦉</div>
+        <div class="mascot" id="mascot">${Ollie.html()}</div>
         <div class="bubble">
           ${name ? `Merhaba <b>${esc(name)}</b>! Ben <b>Ollie</b>. Hadi İngilizce oynayalım!`
                  : `Merhaba! Ben <b>Ollie</b>. Senin adın ne?
@@ -78,7 +78,8 @@ const App = (() => {
         <a class="big-link" href="#/arkadas" style="--c:#26a69a">👫 Arkadaşlarım <b>➜</b></a>
       </section>`;
     Install.mount(el.querySelector('#install'));
-    el.querySelector('#mascot').onclick = () => Speech.say(name ? `Hello, ${name}!` : 'Hello!');
+    el.querySelector('#mascot').onclick = () => { Ollie.surprise(); Speech.say(name ? `Hello, ${name}!` : 'Hello!'); };
+    setTimeout(() => { if (el.querySelector('#mascot')) Ollie.act('wave'); }, 400);
     const f = el.querySelector('#nameForm');
     if (f) f.onsubmit = e => {
       e.preventDefault();
@@ -130,7 +131,7 @@ const App = (() => {
           </a>`;
         }).join('')}
         <a class="topic-card talk ${talkStars === 3 ? 'done' : ''} ${lockCls(talkLock)}" href="#/konus/${t.id}" ${lockAttr(talkLock)}>
-          <span class="topic-pic"><span class="pic-emoji multi">🦉💬</span></span>
+          <span class="topic-pic"><span class="pic-emoji multi">${Ollie.html('still')}💬</span></span>
           <b>Konuşalım</b><i>Let's talk!</i>
           <span class="topic-stars">${talkLock ? '🔒 Kilitli' : starRow(talkStars)}</span>
         </a>
@@ -241,7 +242,7 @@ const App = (() => {
     el.innerHTML = `
       <h1 class="page-title" style="--c:${t.color}"><span>🎵</span> ${song.title} <small>Tema ${t.no} şarkısı</small></h1>
       <div class="song ${fx ? 'fx' : ''}">
-        <div class="song-stage"><div class="song-pic"><span class="pic-emoji">🦉</span></div><div class="song-pops" aria-hidden="true"></div></div>
+        <div class="song-stage"><div class="song-pic"><span class="pic-emoji">${Ollie.html()}</span></div><div class="song-pops" aria-hidden="true"></div></div>
         <div class="song-ctrl">
           <button class="btn round primary" id="songPlay" aria-label="Çal">▶</button>
           <div class="song-bar"><span></span></div>
@@ -293,8 +294,8 @@ const App = (() => {
       showPops();
       bar.style.width = (audio.duration ? 100 * audio.currentTime / audio.duration : 0) + '%';
     };
-    audio.onplay = () => { btn.textContent = '⏸'; btn.setAttribute('aria-label', 'Durdur'); if (fx) { clearInterval(popTimer); popTimer = setInterval(() => audio.ontimeupdate && audio.ontimeupdate(), 60); } };
-    audio.onpause = () => { btn.textContent = '▶'; btn.setAttribute('aria-label', 'Çal'); clearInterval(popTimer); };
+    audio.onplay = () => { Ollie.loop('dance'); btn.textContent = '⏸'; btn.setAttribute('aria-label', 'Durdur'); if (fx) { clearInterval(popTimer); popTimer = setInterval(() => audio.ontimeupdate && audio.ontimeupdate(), 60); } };
+    audio.onpause = () => { Ollie.loop(''); btn.textContent = '▶'; btn.setAttribute('aria-label', 'Çal'); clearInterval(popTimer); };
     audio.onended = () => { audio.currentTime = from = 0; show(-1); showPops(); };
     audio.onerror = () => toast('Şarkı yüklenemedi. İnterneti kontrol et.');
     btn.onclick = () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
@@ -303,11 +304,11 @@ const App = (() => {
       const r = e.currentTarget.getBoundingClientRect();
       if (audio.duration) audio.currentTime = from = audio.duration * (e.clientX - r.left) / r.width;
     };
-    return () => { clearInterval(popTimer); audio.onerror = audio.ontimeupdate = null; audio.pause(); audio.removeAttribute('src'); audio.load(); };
+    return () => { Ollie.loop(''); clearInterval(popTimer); audio.onerror = audio.ontimeupdate = null; audio.pause(); audio.removeAttribute('src'); audio.load(); };
   };
 
   // Oyun sonu: yıldızları kaydet, kutla, yeni çıkartma varsa göster
-  function finish(key, stars, max, backHash, againHash, { icon = '🦉', note = '' } = {}) {
+  function finish(key, stars, max, backHash, againHash, { icon = '', note = '' } = {}) {
     const before = stickerCount();
     Store.saveStars(key, stars);
     Friends.sync();
@@ -319,7 +320,7 @@ const App = (() => {
     const tr = { 'Well done!': 'Aferin!', 'Great job!': 'Harika iş!', 'Super!': 'Süper!', 'Excellent!': 'Mükemmel!', 'Fantastic!': 'Fantastik!', 'Good job!': 'İyi iş!', 'Keep going!': 'Devam et!' }[word];
     el.innerHTML = `
       <section class="result">
-        <div class="mascot big jump">${icon}</div>
+        <div class="mascot big ${icon ? 'jump' : ''}">${icon || Ollie.html()}</div>
         <h2>${word}</h2><p class="tr">${tr}</p>
         ${note ? `<p class="result-note">${note}</p>` : ''}
         <div class="result-stars">${Array.from({ length: max }, (_, i) => `<span class="star big ${i < stars ? 'on pop' : ''}" style="animation-delay:${0.2 + i * 0.25}s">★</span>`).join('')}</div>
@@ -332,6 +333,10 @@ const App = (() => {
     el.querySelector('#again').onclick = e => { e.preventDefault(); render(); };
     if (stars) Sfx.play(after > before ? 'sticker' : 'win');
     if (stars >= 2) confetti();
+    // 3 yıldızda dans, 2'de uçuş, 1'de “haydi, olacak” alkışı
+    Ollie.act(!stars ? 'think' : stars >= max ? 'dance' : stars === 2 ? 'flap' : 'clap');
+    const owl = el.querySelector('.mascot');
+    if (!icon) owl.onclick = () => Ollie.surprise();
     setTimeout(() => Speech.say(word), 300);
   }
 
@@ -453,6 +458,7 @@ const App = (() => {
   }
 
   function init() {
+    Ollie.init();
     // Uygulama içi bağlantılar geçmişe yeni kayıt eklemesin: go() ile git
     document.addEventListener('click', e => {
       const a = e.target.closest && e.target.closest('a[href^="#"]');

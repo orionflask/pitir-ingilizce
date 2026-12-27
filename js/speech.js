@@ -76,7 +76,12 @@ const Speech = (() => {
 
   // Metni okur; bittiğinde çözülür. Önce kayıtlı anlatıcı sesi; metnin tamamı kayıtlı değilse
   // cümle cümle (kayıtlı olanlar kayıttan, diğerleri cihaz sesiyle), hiç kayıt yoksa cihaz sesi.
-  async function say(text, opts = {}) {
+  // Ollie'nin gagası ses bitene kadar oynar
+  async function say(text, opts) {
+    Ollie.talk(true);
+    try { return await sayNow(text, opts); } finally { Ollie.talk(false); }
+  }
+  async function sayNow(text, opts = {}) {
     stop();
     const my = seq, nar = narrator();
     if (nar) {
@@ -142,6 +147,7 @@ const Sfx = (() => {
     o.start(ctx.currentTime + start); o.stop(ctx.currentTime + start + dur + 0.05);
   }
   function play(kind) {
+    Ollie.onSound(kind);
     if (!Store.settings().sfx) return;
     try {
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();

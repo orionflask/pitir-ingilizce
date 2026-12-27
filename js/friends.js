@@ -91,7 +91,7 @@ const Friends = (() => {
     const guess = Store.settings().name || '';
     box.innerHTML = `
       <section class="fr-join">
-        <div class="mascot bob">🦉</div>
+        <div class="mascot">${Ollie.html()}</div>
         <p>Arkadaşlarınla yıldızlarını ve çıkartmalarını paylaş!<br>Arkadaşın seni <b>adın ve soyadınla</b> bulacak.</p>
         <form id="joinF" class="name-form">
           <input id="joinIn" maxlength="40" placeholder="Adın ve soyadın" autocomplete="off" value="${esc(guess)}">
@@ -126,7 +126,7 @@ const Friends = (() => {
     const n = stickerCount();
     box.innerHTML = `
       <div class="fr-me">
-        <span class="fr-ava">🦉</span>
+        <span class="fr-ava">${Ollie.html('still')}</span>
         <span class="fr-txt"><b>${esc(me.name)}</b><i>⭐ ${Store.totalStars()} · 📒 ${n}</i></span>
       </div>
       ${incoming.length ? `<h2 class="fr-h">📨 Arkadaşlık istekleri</h2>

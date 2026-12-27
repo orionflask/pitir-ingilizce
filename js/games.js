@@ -227,7 +227,7 @@ const Games = (() => {
     body.innerHTML = `<p class="hint center">Kartları çevir: <b>resmi</b> ve <b>yazısını</b> eşleştir!</p>
       <div class="memory">${cards.map((c, i) => `
         <button class="mem" data-i="${i}">
-          <span class="mem-back">🦉</span>
+          <span class="mem-back">${Ollie.html('still')}</span>
           <span class="mem-front">${c.kind === 'pic' ? Pics.html(c.it.pic, c.it.pic2) : `<span class="mem-word">${App.esc(c.it.en)}</span>`}</span>
         </button>`).join('')}</div>
       <p class="moves">Hamle: <b>0</b></p>`;
@@ -728,7 +728,7 @@ const Games = (() => {
       if (q.wrong) opts = shuffle([right, ...q.wrong.slice(0, 2)]);
       else opts = shuffle([right, ...others.slice(0, 2)]);
       chat.querySelectorAll('.msg').forEach(m => m.classList.add('old'));
-      const m = add('bot', `<span class="who">🦉</span><span class="txt"><span class="q-pic">${Pics.html(q.pic)}</span>
+      const m = add('bot', `<span class="who">${Ollie.html()}</span><span class="txt"><span class="q-pic">${Pics.html(q.pic)}</span>
         <b>${App.esc(q.q)}</b>${showTr ? `<small>${App.esc(q.tr)}</small>` : ''}
         <button class="mini-say" aria-label="Dinle">🔊</button></span>`);
       m.querySelector('.mini-say').onclick = () => Speech.say(q.qSay || q.q);
