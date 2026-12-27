@@ -60,6 +60,7 @@ const App = (() => {
                     <form id="nameForm" class="name-form"><input id="nameIn" maxlength="14" placeholder="Adını yaz" autocomplete="off"><button class="btn small">Tamam</button></form>`}
         </div>
       </section>
+      <div id="install"></div>
       <section class="theme-list">
         ${THEMES.map(t => {
           const s = Store.themeStars(t), lock = Store.themeLock(t);
@@ -76,6 +77,7 @@ const App = (() => {
         <a class="big-link" href="#/album" style="--c:#f06292">📒 Çıkartma Albümüm <b>${stickerCount()} / ${STICKERS.length}</b></a>
         <a class="big-link" href="#/arkadas" style="--c:#26a69a">👫 Arkadaşlarım <b>➜</b></a>
       </section>`;
+    Install.mount(el.querySelector('#install'));
     el.querySelector('#mascot').onclick = () => Speech.say(name ? `Hello, ${name}!` : 'Hello!');
     const f = el.querySelector('#nameForm');
     if (f) f.onsubmit = e => {

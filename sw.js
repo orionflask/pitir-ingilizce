@@ -1,9 +1,9 @@
 // Çevrimdışı çalışma: dosyalar önbellekte. Değişiklikten sonra VERSION'ı artır.
-const VERSION = 'pitir-v41';
+const VERSION = 'pitir-v42';
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest', 'css/style.css?v=41',
-  'js/data.js?v=41', 'js/store.js?v=41', 'js/pics.js?v=41', 'js/voice-clips.js?v=41', 'js/speech.js?v=41', 'js/games.js?v=41', 'js/songs.js?v=41', 'js/race.js?v=41',
-  'js/firebase-config.js?v=41', 'js/friends.js?v=41', 'js/parent.js?v=41', 'js/app.js?v=41',
+  './', 'index.html', 'manifest.webmanifest', 'css/style.css?v=42',
+  'js/data.js?v=42', 'js/store.js?v=42', 'js/pics.js?v=42', 'js/voice-clips.js?v=42', 'js/speech.js?v=42', 'js/games.js?v=42', 'js/songs.js?v=42', 'js/race.js?v=42',
+  'js/firebase-config.js?v=42', 'js/friends.js?v=42', 'js/parent.js?v=42', 'js/install.js?v=42', 'js/app.js?v=42',
   'icons/icon-192.png', 'icons/icon-512.png',
   'img/open_house.webp', 'img/my_house.webp', 'img/cut/sofa.webp', 'img/cut/bed.webp', 'img/cut/dining_table.webp', 'img/cut/coffee_table.webp', 'img/cut/dollhouse.webp', 'img/cut/cat.webp', 'img/cut/dog.webp', 'img/cut/bird.webp', 'img/cut/goldfish.webp', 'img/cut/rabbit.webp',
   'img/house.webp', 'img/sitting_room.webp', 'img/dining_room.webp', 'img/kitchen.webp', 'img/bedroom.webp', 'img/home_bathroom.webp', 'img/balcony.webp', 'img/home_garden.webp', 'img/sofa.webp', 'img/bed.webp', 'img/dining_table.webp', 'img/coffee_table.webp', 'img/doorbell.webp', 'img/dollhouse.webp', 'img/dog.webp', 'img/rabbit.webp', 'img/bird.webp', 'img/goldfish.webp', 'img/paw.webp', 'img/claw.webp', 'img/tail.webp', 'img/beak.webp', 'img/whiskers.webp', 'img/where_cat.webp', 'img/on_sofa.webp', 'img/in_kitchen.webp', 'img/on_balcony.webp', 'img/three_rabbits.webp', 'img/two_pets.webp', 'img/love_pets.webp', 'img/question.webp', 'img/uniform.webp', 'img/van.webp', 'img/vase.webp',
