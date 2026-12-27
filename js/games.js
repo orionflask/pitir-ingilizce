@@ -371,7 +371,7 @@ const Games = (() => {
   // Yerleşim: sahnenin yüzdesi (sol, üst, genişlik); sıra = çiziliş sırası
   const BUILD = [
     ['window', 4, 7, 19], ['board', 29, 9, 35], ['clock', 69, 4, 9], ['door', 81, 27, 15],
-    ['bookcase', 2, 40, 17], ['table', 60, 58, 23], ['computer', 64, 46, 14], ['desk', 27, 60, 19], ['chair', 46, 66, 11],
+    ['bookcase', 2, 40, 17], ['table', 60, 58, 23], ['computer', 64, 46, 14], ['desk', 21, 60, 25], ['chair', 46, 66, 11],
   ];
   function build(el, tp, done) {
     const byEn = Object.fromEntries(tp.items.map(it => [it.en, it]));
