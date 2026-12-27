@@ -398,7 +398,7 @@ const TALKS = {
     { q: 'Is it a coat?', tr: 'Bu bir mont mu?', pic: 'img:coat', a: 'Yes, it is.', aTr: 'Evet, öyle.', wrong: ["No, it isn't."] },
     { q: 'Is it a shirt?', tr: 'Bu bir gömlek mi?', pic: 'img:shoes', a: "No, it isn't.", aTr: 'Hayır, değil.', wrong: ['Yes, it is.'] },
     { q: 'What colour is the umbrella?', qSay: 'What color is the umbrella?', tr: 'Şemsiye ne renk?', pic: 'img:umbrella', a: "It's green.", aTr: 'Yeşil.', wrong: ["It's red.", "It's black."] },
-    { q: 'What colour is the coat?', qSay: 'What color is the coat?', tr: 'Mont ne renk?', pic: 'img:coat', a: "It's orange.", aTr: 'Turuncu.', wrong: ["It's blue.", "It's pink."] },
+    { q: 'What colour is the coat?', qSay: 'What color is the coat?', tr: 'Mont ne renk?', pic: 'img:coat', a: "It's brown.", aTr: 'Kahverengi.', wrong: ["It's blue.", "It's pink."] },
     { q: 'What colour is the dress?', qSay: 'What color is the dress?', tr: 'Elbise ne renk?', pic: 'img:dress', a: "It's pink.", aTr: 'Pembe.', wrong: ["It's brown.", "It's green."] },
     { q: 'What have you got?', tr: 'Neyin var?', pic: 'img:gloves', a: "I've got red gloves.", aTr: 'Kırmızı eldivenlerim var.', wrong: ["I've got blue shoes.", "I've got a green hat."] },
     { q: 'How is the weather?', tr: 'Hava nasıl?', pic: 'img:weather_snowing', a: "It's snowing.", aTr: 'Kar yağıyor.', wrong: ["It's hot.", "It's raining."] },
