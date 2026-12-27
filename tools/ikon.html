@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="../css/style.css">
+<!-- Uygulama simgesi. ?k=tam|yuvarlak &b=<büyüklük> &y=<dikey kaydırma> &el=1 (el sallar) — tools/ikon.py çeker -->
+<style>*{animation:none!important;transition:none!important}html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+#i{width:512px;height:512px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 38%,#7fd4ff,#29b0f2)}
+#i.yuvarlak{border-radius:112px}
+.ollie{position:absolute;left:50%;top:50%;width:var(--b)!important;height:var(--b)!important;transform:translate(-50%,calc(-50% + var(--y)))}
+.el .o-wing-r{transform:rotate(112deg)}.o-mouth{transform:scaleY(1.2)}</style>
+<div id="i"></div><script src="../js/ollie.js"></script>
+<script>const p=new URLSearchParams(location.search);i.className=p.get('k')+(p.get('el')?' el':'');i.style.setProperty('--b',p.get('b')+'px');i.style.setProperty('--y',p.get('y')+'px');i.innerHTML=Ollie.html()</script>

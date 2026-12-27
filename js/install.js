@@ -13,7 +13,7 @@ const Install = (() => {
 
   function draw() {
     if (!slot || !slot.isConnected) return;
-    slot.innerHTML = needed() ? `<button class="install-btn"><img src="icons/icon-192.png" alt=""><span><b>📲 ${phone ? 'Telefona yükle' : 'Uygulamayı yükle'}</b><small>Ana ekrandan tek dokunuşla aç.</small></span></button>` : '';
+    slot.innerHTML = needed() ? `<button class="install-btn"><img src="icons/ollie-192.png" alt=""><span><b>📲 ${phone ? 'Telefona yükle' : 'Uygulamayı yükle'}</b><small>Ana ekrandan tek dokunuşla aç.</small></span></button>` : '';
     const b = slot.querySelector('button');
     if (b) b.onclick = start;
   }
@@ -44,7 +44,7 @@ const Install = (() => {
     const s = steps(), d = document.createElement('dialog');
     d.className = 'install-guide';
     d.setAttribute('aria-labelledby', 'installTitle');
-    d.innerHTML = `<h2 id="installTitle"><img src="icons/icon-192.png" alt=""> Ollie’yi yükle</h2>
+    d.innerHTML = `<h2 id="installTitle"><img src="icons/ollie-192.png" alt=""> Ollie’yi yükle</h2>
       <ol>${s.list.map(x => `<li><span>${x}</span></li>`).join('')}</ol>
       ${s.note ? `<p class="note">${s.note}</p>` : ''}
       <button class="btn primary">Tamam</button>`;
