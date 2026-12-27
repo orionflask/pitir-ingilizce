@@ -107,7 +107,7 @@ const Store = (() => {
   }
 
   function reset() {
-    ['stars', 'words', 'activity', 'stickersSeen', 'self'].forEach(k => localStorage.removeItem(P + k));
+    ['stars', 'words', 'activity', 'stickersSeen', 'self', 'race'].forEach(k => localStorage.removeItem(P + k));
   }
 
   return { get, set, stars, saveStars, totalStars, topicStars, themeStars, markWord, selfRate, setSelfRate, settings, setSetting, reset, today,

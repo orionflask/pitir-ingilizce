@@ -149,6 +149,8 @@ const Sfx = (() => {
       if (kind === 'ok') { tone(660, 0, 0.15); tone(880, 0.1, 0.25); }
       else if (kind === 'bad') { tone(220, 0, 0.25, 'triangle', 0.15); }
       else if (kind === 'flip') { tone(520, 0, 0.08, 'triangle', 0.1); }
+      else if (kind === 'tick') { tone(1000, 0, 0.06, 'square', 0.05); }
+      else if (kind === 'go') { tone(880, 0, 0.45, 'square', 0.08); }
       else if (kind === 'win') { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3)); }
       else if (kind === 'sticker') { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.08, 0.25, 'triangle')); }
     } catch (e) { /* ses yok */ }

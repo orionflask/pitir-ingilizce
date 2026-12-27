@@ -72,6 +72,7 @@ const App = (() => {
         <div class="theme-card soon"><span class="theme-pic">🔒</span><span class="theme-txt"><small>Tema 5</small><b>Evler ve Mahalleler</b><i>Homes &amp; Neighbourhoods</i></span><span class="theme-prog">Yakında</span></div>
       </section>
       <section class="home-links">
+        ${(lock => `<a class="big-link ${lockCls(lock)}" href="#/yaris" ${lockAttr(lock)} style="--c:#e53935">🏎️ Araba Yarışı <b>${lock ? '🔒' : starRow(Store.stars(Race.stage().key))}</b></a>`)(raceLock())}
         <a class="big-link" href="#/album" style="--c:#f06292">📒 Çıkartma Albümüm <b>${stickerCount()} / ${STICKERS.length}</b></a>
         <a class="big-link" href="#/arkadas" style="--c:#26a69a">👫 Arkadaşlarım <b>➜</b></a>
       </section>`;
@@ -85,6 +86,17 @@ const App = (() => {
       Speech.say(`Nice to meet you, ${v}!`);
       render();
     };
+  };
+
+  // Araba Yarışı: en az bir konunun Tanış'ı bitince açılır
+  const raceLock = () => Race.ready() ? null : 'bir konunun “Tanış” oyununu';
+  screens.race = el => {
+    if (locked(raceLock(), '#/')) return;
+    el.innerHTML = '<div class="game"></div>';
+    return Race.play(el.firstChild, r => finish(Race.stage().key, !r.win ? 0 : r.mistakes <= 1 ? 3 : r.mistakes <= 3 ? 2 : 1, 3, '#/', location.hash, {
+      icon: r.win ? '🏆' : '⏱️',
+      note: r.win ? `Finişi geçtin! ${r.rounds} soruyu <b>${r.time} saniyede</b> bitirdin.` : `Süre bitti! <b>${r.right} / ${r.rounds}</b> soruyu geçtin. Bir daha dene, bu sefer finişe varırsın!`,
+    }));
   };
 
   // Kilitli kart: dokununca "Önce … bitir!" der
@@ -277,7 +289,7 @@ const App = (() => {
   };
 
   // Oyun sonu: yıldızları kaydet, kutla, yeni çıkartma varsa göster
-  function finish(key, stars, max, backHash, againHash) {
+  function finish(key, stars, max, backHash, againHash, { icon = '🦉', note = '' } = {}) {
     const before = stickerCount();
     Store.saveStars(key, stars);
     Friends.sync();
@@ -289,8 +301,9 @@ const App = (() => {
     const tr = { 'Well done!': 'Aferin!', 'Great job!': 'Harika iş!', 'Super!': 'Süper!', 'Excellent!': 'Mükemmel!', 'Fantastic!': 'Fantastik!', 'Good job!': 'İyi iş!', 'Keep going!': 'Devam et!' }[word];
     el.innerHTML = `
       <section class="result">
-        <div class="mascot big jump">🦉</div>
+        <div class="mascot big jump">${icon}</div>
         <h2>${word}</h2><p class="tr">${tr}</p>
+        ${note ? `<p class="result-note">${note}</p>` : ''}
         <div class="result-stars">${Array.from({ length: max }, (_, i) => `<span class="star big ${i < stars ? 'on pop' : ''}" style="animation-delay:${0.2 + i * 0.25}s">★</span>`).join('')}</div>
         ${after > before ? `<div class="new-sticker"><span>${STICKERS[after - 1][0]}</span><b>Yeni çıkartma kazandın!</b></div>` : ''}
         <div class="result-btns">
@@ -299,7 +312,7 @@ const App = (() => {
         </div>
       </section>`;
     el.querySelector('#again').onclick = e => { e.preventDefault(); render(); };
-    Sfx.play(after > before ? 'sticker' : 'win');
+    if (stars) Sfx.play(after > before ? 'sticker' : 'win');
     if (stars >= 2) confetti();
     setTimeout(() => Speech.say(word), 300);
   }
@@ -359,7 +372,7 @@ const App = (() => {
   };
 
   // ---------------- Yönlendirme ----------------
-  const ROUTES = { '': 'home', tema: 'theme', konu: 'topic', oyun: 'game', konus: 'talk', nasil: 'self', sarki: 'song', album: 'album', 'cikartma-testi': 'stickerTest', arkadas: 'friends', ebeveyn: 'parent' };
+  const ROUTES = { '': 'home', tema: 'theme', konu: 'topic', oyun: 'game', konus: 'talk', nasil: 'self', sarki: 'song', yaris: 'race', album: 'album', 'cikartma-testi': 'stickerTest', arkadas: 'friends', ebeveyn: 'parent' };
 
   const partsOf = hash => (hash || '').replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const isHome = hash => (ROUTES[partsOf(hash)[0]] || 'home') === 'home';

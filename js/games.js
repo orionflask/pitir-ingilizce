@@ -794,7 +794,7 @@ const Games = (() => {
     }));
     STICKERS.forEach(([, en]) => add(en));
     // app.js / parent.js
-    ['Hello!', 'What about you?', 'Well done!', 'Great job!', 'Super!', 'Excellent!', 'Fantastic!', 'Good job!', 'Keep going!',
+    ['Ready, steady, go!', 'Hello!', 'What about you?', 'Well done!', 'Great job!', 'Super!', 'Excellent!', 'Fantastic!', 'Good job!', 'Keep going!',
       'Hello! How are you?', 'Hello! I am Ollie.', 'Hello! What colour is the pencil? It is red.'].forEach(add);
     return [...out];
   }
