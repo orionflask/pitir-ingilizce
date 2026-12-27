@@ -633,6 +633,17 @@ const TRUE_FALSE = [
   ['goldfish', 'The goldfish is orange.', 'The goldfish is blue.'],
 ];
 
+// Şarkı ekranı süsleri. pics: {satır sırası (0'dan): [resim, altındaki yazı]}; pops: [saniye, zıplayan yazı]
+const SONG_FX = {
+  t5: {
+    pics: Object.assign({}, ...[3, 4, 5, 8, 9, 10].map(i => ({ [i]: ['img:my_house', ''] })), ...[13, 15].map(i => ({ [i]: ['img:on_sofa', ''] }))),
+    pops: [
+      ...[9.9, 10.25, 10.6, 14.7, 15.05, 15.45, 38.6, 39.0, 39.4, 43.5, 43.85, 44.25].map(t => [t, 'No!']),
+      ...[31.4, 32.0, 32.4, 60.0, 60.65, 61.1, 88.9, 89.5, 90.0].map(t => [t, 'Meow!']),
+    ],
+  },
+};
+
 // Canavarı Bul (kitap s.54): canavar kendini anlatır, çocuk doğru canavarı seçer. `say` resimle birebir uyumlu olmalı.
 const MONSTERS = [
   { img: 'monster_1', say: "I've got three eyes and long arms.", tr: 'Üç gözüm ve uzun kollarım var.' },

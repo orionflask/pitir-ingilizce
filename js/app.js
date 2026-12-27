@@ -215,7 +215,7 @@ const App = (() => {
 
   // Tema şarkısı: çalar + satır satır sözler (karaoke) + satırdaki kelimenin resmi
   screens.song = (el, [id]) => {
-    const t = THEMES.find(x => x.id === id), song = SONGS[id];
+    const t = THEMES.find(x => x.id === id), song = SONGS[id], fx = SONG_FX[id];
     if (!t || !song) return go('#/');
     // Satırda geçen tema kelimelerinin resimleri (en çok 4, satırdaki sırayla; "pencil case" varken "pencil" ayrıca sayılmaz)
     // `alt`: şarkıda geçen kısa adlar (dad, grandma…) aynı resmi göstersin
@@ -238,8 +238,8 @@ const App = (() => {
     };
     el.innerHTML = `
       <h1 class="page-title" style="--c:${t.color}"><span>🎵</span> ${song.title} <small>Tema ${t.no} şarkısı</small></h1>
-      <div class="song">
-        <div class="song-pic"><span class="pic-emoji">🦉</span></div>
+      <div class="song ${fx ? 'fx' : ''}">
+        <div class="song-stage"><div class="song-pic"><span class="pic-emoji">🦉</span></div><div class="song-pops" aria-hidden="true"></div></div>
         <div class="song-ctrl">
           <button class="btn round primary" id="songPlay" aria-label="Çal">▶</button>
           <div class="song-bar"><span></span></div>
@@ -259,33 +259,49 @@ const App = (() => {
         // Yalnız söz kutusu kaysın; sayfa (resim, düğme) yerinde kalsın
         const box = lis[i].parentElement;
         box.scrollTo({ top: lis[i].offsetTop - box.clientHeight / 2 + lis[i].offsetHeight / 2, behavior: 'smooth' });
-        const ws = picsOf(song.lines[i].text), key = ws.map(w => w.pic).join('|');
+        const own = fx && fx.pics[i];
+        const ws = own ? [{ pic: own[0], en: own[1] }] : picsOf(song.lines[i].text), key = ws.map(w => w.pic).join('|');
         if (ws.length && key !== curPic) {
           curPic = key;
           pic.dataset.n = ws.length;
-          pic.innerHTML = ws.map(w => `<span class="song-pic-item"><span class="song-pic-box">${Pics.html(w.pic)}</span><b>${esc(w.en)}</b></span>`).join('');
+          pic.classList.toggle('big', !!own);
+          pic.innerHTML = ws.map(w => `<span class="song-pic-item"><span class="song-pic-box">${Pics.html(w.pic)}</span>${w.en ? `<b>${esc(w.en)}</b>` : ''}</span>`).join('');
           pic.classList.remove('pop'); void pic.offsetWidth; pic.classList.add('pop');
         }
       }
+    };
+    // Zıplayan yazılar (No! No! No!): tam söylendiği anda eklenir, satır bitince silinir
+    const popBox = el.querySelector('.song-pops');
+    let from = 0, popKey = '', popTimer = 0;
+    const showPops = () => {
+      const now = audio.currentTime + 0.05, l = song.lines[cur];
+      const list = !fx || !l ? [] : fx.pops.filter(([s]) => s >= Math.max(l.t, from) && s <= now);
+      const key = cur + ':' + list.length;
+      if (key === popKey) return;
+      popKey = key;
+      while (popBox.children.length > list.length || (list.length && popBox.dataset.line !== String(cur) && popBox.children.length)) popBox.lastChild.remove();
+      popBox.dataset.line = cur;
+      list.slice(popBox.children.length).forEach(([, w]) => popBox.insertAdjacentHTML('beforeend', `<b class="song-popword ${w === 'No!' ? 'no' : 'meow'}">${esc(w)}</b>`));
     };
     audio.ontimeupdate = () => {
       const now = audio.currentTime + 0.15;
       let i = -1;
       song.lines.forEach((l, k) => { if (l.t <= now) i = k; });
       show(i);
+      showPops();
       bar.style.width = (audio.duration ? 100 * audio.currentTime / audio.duration : 0) + '%';
     };
-    audio.onplay = () => { btn.textContent = '⏸'; btn.setAttribute('aria-label', 'Durdur'); };
-    audio.onpause = () => { btn.textContent = '▶'; btn.setAttribute('aria-label', 'Çal'); };
-    audio.onended = () => { audio.currentTime = 0; show(-1); };
+    audio.onplay = () => { btn.textContent = '⏸'; btn.setAttribute('aria-label', 'Durdur'); if (fx) { clearInterval(popTimer); popTimer = setInterval(() => audio.ontimeupdate && audio.ontimeupdate(), 60); } };
+    audio.onpause = () => { btn.textContent = '▶'; btn.setAttribute('aria-label', 'Çal'); clearInterval(popTimer); };
+    audio.onended = () => { audio.currentTime = from = 0; show(-1); showPops(); };
     audio.onerror = () => toast('Şarkı yüklenemedi. İnterneti kontrol et.');
     btn.onclick = () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
-    lis.forEach((li, k) => li.onclick = () => { audio.currentTime = Math.max(0, song.lines[k].t - 0.3); audio.play().catch(() => {}); });
+    lis.forEach((li, k) => li.onclick = () => { from = song.lines[k].t; audio.currentTime = Math.max(0, song.lines[k].t - 0.3); audio.play().catch(() => {}); });
     el.querySelector('.song-bar').onclick = e => {
       const r = e.currentTarget.getBoundingClientRect();
-      if (audio.duration) audio.currentTime = audio.duration * (e.clientX - r.left) / r.width;
+      if (audio.duration) audio.currentTime = from = audio.duration * (e.clientX - r.left) / r.width;
     };
-    return () => { audio.onerror = audio.ontimeupdate = null; audio.pause(); audio.removeAttribute('src'); audio.load(); };
+    return () => { clearInterval(popTimer); audio.onerror = audio.ontimeupdate = null; audio.pause(); audio.removeAttribute('src'); audio.load(); };
   };
 
   // Oyun sonu: yıldızları kaydet, kutla, yeni çıkartma varsa göster
