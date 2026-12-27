@@ -326,6 +326,10 @@ input, select { font: inherit; padding: .45em .7em; border: 2px solid var(--line
 .result-btns { display: flex; gap: 14px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }
 
 /* Albüm */
+.quiz-link { max-width: 520px; margin: 0 auto 18px; }
+.quiz-soon { text-align: center; padding: 14px; border: 3px dashed var(--line); border-radius: 22px; color: var(--soft); font-weight: 800; }
+.choice.quiz-opt .pic-emoji { font-size: 1.6em; }
+.quiz-soon b { display: block; font-size: 15px; }
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
 .sticker {
   aspect-ratio: 1; background: #fff; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center;

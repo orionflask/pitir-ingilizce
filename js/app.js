@@ -304,12 +304,25 @@ const App = (() => {
     setTimeout(() => Speech.say(word), 300);
   }
 
+  // Çıkartma Testi: yalnız açılmış çıkartmalar sorulur, seçeneklere yetsin diye en az 4 tane gerekir
+  const QUIZ_MIN = 4;
+  screens.stickerTest = el => {
+    const n = stickerCount();
+    if (n < QUIZ_MIN) return go('#/album');
+    el.innerHTML = '<div class="game"></div>';
+    const items = STICKERS.slice(0, n).map(([pic, en]) => ({ pic, en }));
+    return Games.stickerQuiz(el.firstChild, { items }, stars => finish('stickers:test', stars, 3, '#/album', location.hash));
+  };
+
   screens.album = el => {
     const n = stickerCount(), total = Store.totalStars();
     const next = (n + 1) * STARS_PER_STICKER - total;
     el.innerHTML = `
       <h1 class="page-title" style="--c:#f06292"><span>📒</span> Çıkartma Albümüm <small>${n} / ${STICKERS.length}</small></h1>
       <p class="hint">${n < STICKERS.length ? `Her <b>${STARS_PER_STICKER} yıldızda</b> yeni bir çıkartma! Sıradaki için <b>${next} yıldız</b> daha topla.` : 'Bütün çıkartmaları topladın! 🎉'} Çıkartmaya dokun, İngilizce adını duy.</p>
+      ${n >= QUIZ_MIN
+        ? `<a class="big-link quiz-link" href="#/cikartma-testi" style="--c:#f06292">🎯 Çıkartma Testi <b>${starRow(Store.stars('stickers:test'))}</b></a>`
+        : `<div class="quiz-link quiz-soon">🔒 Çıkartma Testi <b>${QUIZ_MIN} çıkartman olunca açılır</b></div>`}
       <div class="album">
         ${STICKERS.map(([e, en], i) => i < n
           ? `<button class="sticker" data-en="${en}" style="--r:${(i * 47) % 13 - 6}deg"><span>${e}</span><small>${en}</small></button>`
@@ -346,7 +359,7 @@ const App = (() => {
   };
 
   // ---------------- Yönlendirme ----------------
-  const ROUTES = { '': 'home', tema: 'theme', konu: 'topic', oyun: 'game', konus: 'talk', nasil: 'self', sarki: 'song', album: 'album', arkadas: 'friends', ebeveyn: 'parent' };
+  const ROUTES = { '': 'home', tema: 'theme', konu: 'topic', oyun: 'game', konus: 'talk', nasil: 'self', sarki: 'song', album: 'album', 'cikartma-testi': 'stickerTest', arkadas: 'friends', ebeveyn: 'parent' };
 
   const partsOf = hash => (hash || '').replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const isHome = hash => (ROUTES[partsOf(hash)[0]] || 'home') === 'home';
@@ -354,6 +367,7 @@ const App = (() => {
   function parentOf(hash) {
     const parts = partsOf(hash), name = ROUTES[parts[0]] || 'home';
     if (name === 'topic') { const th = THEMES.find(t => t.topics.includes(parts[1])); return th ? '#/tema/' + th.id : '#/'; }
+    if (name === 'stickerTest') return '#/album';
     if (name === 'game') return '#/konu/' + parts[1];
     if (name === 'talk' || name === 'self' || name === 'song') return '#/tema/' + parts[1];
     return '#/';

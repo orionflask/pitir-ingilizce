@@ -175,6 +175,50 @@ const Games = (() => {
     round();
   }
 
+  // ---------- Çıkartma Testi (albüm): bir soru dinle → çıkartmayı bul, bir soru çıkartmaya bak → yazısını bul ----------
+  function stickerQuiz(el, tp, done) {
+    const rounds = shuffle(tp.items).slice(0, 8);
+    const body = header(el, '🎯 Çıkartma Testi', rounds.length);
+    let r = 0, mistakes = 0;
+    function round() {
+      const target = rounds[r], byEar = r % 2 === 0;
+      const opts = choicesFor(target, tp.items, byEar ? 4 : 3);
+      let missed = false, locked = false;
+      body.innerHTML = byEar ? `
+        <div class="ask"><button class="btn round huge speak-btn" aria-label="Tekrar dinle">🔊</button><span>Ne duydun? Çıkartmasına dokun!</span></div>
+        <div class="choices n4">${opts.map((o, k) => `<button class="choice quiz-opt" data-k="${k}">${Pics.html(o.pic)}</button>`).join('')}</div>` : `
+        <div class="read-pic">${Pics.html(target.pic)}</div>
+        <p class="read-q">Bu çıkartmanın adı hangisi?</p>
+        <div class="word-choices">${opts.map((o, k) => `<button class="word-choice quiz-opt" data-k="${k}">${App.esc(o.en)}</button>`).join('')}</div>`;
+      const speak = () => { if (alive(body) && !locked) Speech.say(target.en); };
+      if (byEar) { body.querySelector('.speak-btn').onclick = speak; setTimeout(speak, 250); }
+      body.querySelectorAll('.quiz-opt').forEach(b => b.onclick = async () => {
+        if (locked) return;
+        const o = opts[+b.dataset.k];
+        if (o === target) {
+          locked = true;
+          b.classList.add('right');
+          if (byEar) b.insertAdjacentHTML('beforeend', `<span class="choice-label">${App.esc(target.en)}</span>`);
+          Sfx.play('ok');
+          Store.markWord(target.en, !missed);
+          markDot(el, r, !missed);
+          await Speech.say(target.en);
+          await wait(350);
+          if (!alive(body)) return;
+          r++;
+          if (r < rounds.length) round(); else done(starsFor(mistakes, rounds.length));
+        } else {
+          if (!missed) mistakes++;
+          missed = true;
+          b.classList.add('wrong'); b.disabled = true;
+          shake(b); Sfx.play('bad');
+          if (byEar) setTimeout(speak, 500); else Speech.say(o.en);
+        }
+      });
+    }
+    round();
+  }
+
   // ---------- Hafıza ----------
   function memory(el, tp, done) {
     const pairs = shuffle(tp.items).reduce((a, it) => a.length < 6 && !a.some(x => clash(x, it)) ? [...a, it] : a, []);
@@ -755,5 +799,5 @@ const Games = (() => {
     return [...out];
   }
 
-  return { learn, listen, read, memory, letter, keys, build, monster, who, dress, spell, tree, mum, talk, voiceTexts };
+  return { learn, listen, read, memory, letter, keys, build, monster, who, dress, spell, tree, mum, stickerQuiz, talk, voiceTexts };
 })();
