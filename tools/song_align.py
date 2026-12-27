@@ -1,9 +1,13 @@
 """Şarkı satır zamanları: songs/<tema>.mp3'ü Whisper ile yazıya döker, sözlerle eşler, js/songs.js yazar.
-Çalıştır: python tools/song_align.py   (sözler sarki-sozleri.md'deki kod bloklarından, sırayla t1, t2, t3…)"""
+Çalıştır: python tools/song_align.py   (sözler sarki-sozleri.md'deki kod bloklarından, sırayla t1, t2, t3…)
+Yalnız bir şarkı: python tools/song_align.py t5   (ötekilerin zamanları olduğu gibi kalır)"""
 import difflib, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TITLES = {"t1": "Hello, School!", "t2": "My Classroom", "t3": "Head and Hair", "t4": "This Is My Family"}
+TITLES = {"t1": "Hello, School!", "t2": "My Classroom", "t3": "Head and Hair", "t4": "This Is My Family",
+          "t5": "Where Is My Cat?"}
+# Elle düzeltilen satır başları (satır sırası: saniye); kesit kesit dinletilerek bulundu
+FIX = {"t5": {11: 60.0, 14: 73.8, 15: 78.7, 16: 83.6, 17: 88.7}}
 
 
 def norm_words(s):
@@ -48,6 +52,8 @@ def align(model, tid, lines):
                 start[i] = round(start[prev] + 3 * (i - prev), 2)
             else:
                 start[i] = 0.0
+    for i, t in FIX.get(tid, {}).items():
+        start[i] = t
     # sıra bozulmasın
     for i in range(1, len(start)):
         if start[i] < start[i - 1]:
@@ -60,11 +66,15 @@ def align(model, tid, lines):
 def main():
     from faster_whisper import WhisperModel
     model = WhisperModel("small.en", device="cpu", compute_type="int8")
+    path, only = os.path.join(ROOT, "js", "songs.js"), sys.argv[1:]
     songs = {}
+    if only:
+        old = open(path, encoding="utf-8").read()
+        songs = json.loads(old[old.index("{"):old.rindex(";")])
     for tid, lines in lyrics().items():
-        if os.path.exists(os.path.join(ROOT, "songs", tid + ".mp3")):
+        if (not only or tid in only) and os.path.exists(os.path.join(ROOT, "songs", tid + ".mp3")):
             songs[tid] = {"title": TITLES.get(tid, tid), "lines": align(model, tid, lines)}
-    with open(os.path.join(ROOT, "js", "songs.js"), "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8") as f:
         f.write("// tools/song_align.py üretir. Tema şarkıları: songs/<tema>.mp3, satır başlangıç saniyeleri.\n")
         f.write("const SONGS = " + json.dumps(songs, ensure_ascii=False, indent=1) + ";\n")
 

@@ -447,5 +447,82 @@ const SONGS = {
     "text": "I love my family!"
    }
   ]
+ },
+ "t5": {
+  "title": "Where Is My Cat?",
+  "lines": [
+   {
+    "t": 6.74,
+    "text": "Is it in the kitchen? No, no, no!"
+   },
+   {
+    "t": 11.56,
+    "text": "Is it in the bedroom? No, no, no!"
+   },
+   {
+    "t": 16.44,
+    "text": "Where is my cat? Where is my cat?"
+   },
+   {
+    "t": 21.72,
+    "text": "Look, look, look! Where is my cat?"
+   },
+   {
+    "t": 26.54,
+    "text": "Where is my cat? Where is my cat?"
+   },
+   {
+    "t": 31.24,
+    "text": "Meow, meow, meow! Where is my cat?"
+   },
+   {
+    "t": 36.16,
+    "text": "Is it in the bathroom? No, no, no!"
+   },
+   {
+    "t": 40.28,
+    "text": "Is it in the garden? No, no, no!"
+   },
+   {
+    "t": 45.12,
+    "text": "Where is my cat? Where is my cat?"
+   },
+   {
+    "t": 50.28,
+    "text": "Look, look, look! Where is my cat?"
+   },
+   {
+    "t": 55.5,
+    "text": "Where is my cat? Where is my cat?"
+   },
+   {
+    "t": 60.0,
+    "text": "Meow, meow, meow! Where is my cat?"
+   },
+   {
+    "t": 64.9,
+    "text": "Shh! Be quiet! Look at that!"
+   },
+   {
+    "t": 70.08,
+    "text": "It's on the sofa! It's my cat!"
+   },
+   {
+    "t": 73.8,
+    "text": "Here is my cat! Here is my cat!"
+   },
+   {
+    "t": 78.7,
+    "text": "On the sofa! Here is my cat!"
+   },
+   {
+    "t": 83.6,
+    "text": "Here is my cat! Here is my cat!"
+   },
+   {
+    "t": 88.7,
+    "text": "Meow, meow, meow! I love my cat!"
+   }
+  ]
  }
 };
