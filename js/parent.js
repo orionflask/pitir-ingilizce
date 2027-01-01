@@ -41,7 +41,7 @@ const Parent = (() => {
         <h2>Konulara göre</h2>
         <p class="note">İlk sütun: çocuğun kendi değerlendirmesi ("Nasıl gidiyor?" ekranı) — 😊 çok iyi, 😐 biraz, ☹️ zor.</p>
         ${THEMES.map(t => `
-          <h3>Tema ${t.no} · ${t.title} <small>(kitapta ${t.pages})</small></h3>
+          <h3>Tema ${t.no} · ${t.title} ${window.OLLIE_APP ? '' : `<small>(kitapta ${t.pages})</small>`}</h3>
           <table class="prog">
             ${t.topics.map(id => {
               const tp = TOPICS[id];
@@ -78,17 +78,19 @@ const Parent = (() => {
           <select id="setVoice"><option value="">Otomatik (${App.esc((Speech.pick() || {}).name || '')})</option>
             ${voices.map(v => `<option ${s.voice === v.name ? 'selected' : ''}>${App.esc(v.name)}</option>`).join('')}
           </select> <button class="btn small" id="testVoice">Dene</button></label>`
+          : window.OLLIE_APP ? `<p class="note">Kaydı olmayan sözler (ör. çocuğun adı) telefonun kendi sesiyle okunur. Ses çıkmazsa telefonun “Metin okuma” ayarlarından İngilizce sesi indirin.</p>`
           : `<p class="note warn">Bu cihazda İngilizce ses yok. Windows'ta: Ayarlar → Saat ve dil → Konuşma → "Ses ekle" → English (United Kingdom). Telefonda Google'ın "Metin okuma" ayarlarından İngilizce sesi indirin. Edge tarayıcısında doğal sesler hazır gelir.</p>`}
       </section>
 
-      <section class="panel">
+      ${window.OLLIE_APP ? '' : `<section class="panel">
         <h2>Arkadaşlar (çevrimiçi)</h2>
         <div id="frPanel"></div>
-      </section>
+      </section>`}
 
       <section class="panel">
         <h2>Bilgi</h2>
-        <p class="note">İçerik oğlunuzun okul kitabından (2. sınıf, Tema 1–3) alındı. Kitap İngiliz İngilizcesi kullandığı için uygulama da İngiliz yazımı (colour, rubber) ve mümkünse İngiliz aksanlı ses kullanır. İlerleme yalnız bu cihazda saklanır.</p>
+        <p class="note">Konular 2. sınıf İngilizce dersine uygun seçildi. İngiliz yazımı (colour, rubber) ve İngiliz aksanlı ses kullanılır. İlerleme yalnız bu cihazda saklanır.</p>
+        ${window.OLLIE_APP ? `<p class="note"><b>Gizlilik:</b> Uygulama internet kullanmaz ve hiçbir bilgi toplamaz. Çocuğun adı, yıldızları ve ayarlar yalnız bu cihazda durur; uygulama silinince onlar da silinir. Reklam ve satın alma yoktur. Resimler, sesler ve şarkılar yapay zekâ araçlarıyla hazırlanmıştır. Uygulama Millî Eğitim Bakanlığı’nın resmî uygulaması değildir.</p>` : ''}
         <button class="btn danger" id="reset">İlerlemeyi sıfırla</button>
       </section>`;
 
@@ -105,7 +107,7 @@ const Parent = (() => {
       v.onchange = e => { s2('voice', e.target.value); Speech.stop(); Speech.device('Hello! I am Ollie.'); };
       el.querySelector('#testVoice').onclick = e => { e.preventDefault(); Speech.stop(); Speech.device('Hello! What colour is the pencil? It is red.'); };
     }
-    Friends.parentPanel(el.querySelector('#frPanel'));
+    if (!window.OLLIE_APP) Friends.parentPanel(el.querySelector('#frPanel'));
     el.querySelectorAll('.chip').forEach(c => c.onclick = () => Speech.say(c.dataset.en));
     el.querySelector('#reset').onclick = () => {
       if (confirm('Tüm yıldızlar, çıkartmalar ve kelime istatistikleri silinecek. Emin misiniz?')) {

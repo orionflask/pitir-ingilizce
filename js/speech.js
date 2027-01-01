@@ -2,6 +2,7 @@
 // İngilizce ses yoksa tek kelimeler için sözlükteki gerçek kayıt denenir. İngilizce metin asla Türkçe sesle okunmaz.
 const Speech = (() => {
   const synth = window.speechSynthesis || null;
+  const native = window.OllieNative || null; // Android uygulaması: cihazın sesi (WebView'de speechSynthesis yok)
   let voices = [];
   let audio = null;
 
@@ -32,6 +33,7 @@ const Speech = (() => {
   function stop() {
     seq++;
     if (synth) synth.cancel();
+    if (native) native.stop();
     if (audio) { audio.pause(); audio = null; }
   }
 
@@ -58,6 +60,7 @@ const Speech = (() => {
   }
 
   async function recording(word) {
+    if (window.OLLIE_APP) return null; // uygulama internete çıkmaz
     const key = word.toLowerCase().replace(/[!?.,]/g, '').trim();
     const cache = Store.get('audioCache', {});
     if (key in cache) return cache[key];
@@ -100,7 +103,23 @@ const Speech = (() => {
   }
 
   // Cihazın kendi İngilizce sesi (yedek)
+  const waiting = {};
+  let sid = 0;
+  window.ollieSpoken = id => { if (waiting[id]) waiting[id](); };
+  function nativeSay(text, opts) {
+    return new Promise(resolve => {
+      const id = ++sid, fin = () => { if (waiting[id]) { delete waiting[id]; resolve(true); } };
+      waiting[id] = fin;
+      if (!native.speak(text, opts.slow ? 0.55 : Store.settings().rate, id)) { delete waiting[id]; return resolve(false); }
+      setTimeout(fin, 1200 + text.length * 160);
+    });
+  }
   async function device(text, opts = {}) {
+    if (native) {
+      const ok = await nativeSay(text, opts);
+      if (!ok) App.noVoice();
+      return ok;
+    }
     await ready;
     if (voices.length) {
       return new Promise(resolve => {
@@ -131,7 +150,7 @@ const Speech = (() => {
     return false;
   }
 
-  return { ready, say, stop, voices: () => voices, pick, has: () => voices.length > 0, NARRATORS, narrator, device };
+  return { ready, say, stop, voices: () => voices, pick, has: () => voices.length > 0 || !!(native && native.ready()), NARRATORS, narrator, device };
 })();
 
 // Küçük ses efektleri (dosya yok, Web Audio ile üretiliyor)

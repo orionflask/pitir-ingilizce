@@ -9,7 +9,7 @@ const Install = (() => {
   const phone = ios || android;
 
   const running = () => ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true;
-  const needed = () => location.protocol.startsWith('http') && !running() && !Store.get('installed', false);
+  const needed = () => !window.OLLIE_APP && location.protocol.startsWith('http') && !running() && !Store.get('installed', false);
 
   function draw() {
     if (!slot || !slot.isConnected) return;

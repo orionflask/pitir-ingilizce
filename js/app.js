@@ -70,12 +70,12 @@ const App = (() => {
             <span class="theme-prog"><span class="bar"><span style="width:${Math.round(100 * s.got / s.max)}%"></span></span>⭐ ${s.got} / ${s.max}</span>
           </a>`;
         }).join('')}
-        <div class="theme-card soon"><span class="theme-pic">🔒</span><span class="theme-txt"><small>Tema 6</small><b>Şehirde Yaşam ve Dünya</b><i>Life in the City &amp; the World</i></span><span class="theme-prog">Yakında</span></div>
+        ${window.OLLIE_APP ? '' : `<div class="theme-card soon"><span class="theme-pic">🔒</span><span class="theme-txt"><small>Tema 6</small><b>Şehirde Yaşam ve Dünya</b><i>Life in the City &amp; the World</i></span><span class="theme-prog">Yakında</span></div>`}
       </section>
       <section class="home-links">
         ${(lock => `<a class="big-link ${lockCls(lock)}" href="#/yaris" ${lockAttr(lock)} style="--c:#e53935">🏎️ Araba Yarışı <b>${lock ? '🔒' : starRow(Store.stars(Race.stage().key))}</b></a>`)(raceLock())}
         <a class="big-link" href="#/album" style="--c:#f06292">📒 Çıkartma Albümüm <b>${stickerCount()} / ${STICKERS.length}</b></a>
-        <a class="big-link" href="#/arkadas" style="--c:#26a69a">👫 Arkadaşlarım <b>➜</b></a>
+        ${window.OLLIE_APP ? '' : '<a class="big-link" href="#/arkadas" style="--c:#26a69a">👫 Arkadaşlarım <b>➜</b></a>'}
       </section>`;
     Install.mount(el.querySelector('#install'));
     el.querySelector('#mascot').onclick = () => { Ollie.surprise(); Speech.say(name ? `Hello, ${name}!` : 'Hello!'); };
@@ -250,7 +250,13 @@ const App = (() => {
         <ol class="song-lines">${song.lines.map((l, i) => `<li data-i="${i}">${esc(l.text)}</li>`).join('')}</ol>
         <p class="hint">Bir satıra dokun, şarkı oradan çalsın. Sen de söyle! 🎤</p>
       </div>`;
-    const audio = new Audio(`songs/${id}.mp3`);
+    const audio = new Audio();
+    let blob = '', gone = false;
+    if (window.OLLIE_APP) { // WebView'de ileri-geri sarma için şarkı belleğe alınır
+      fetch(`songs/${id}.mp3`).then(r => r.blob()).then(b => { if (!gone) audio.src = blob = URL.createObjectURL(b); }).catch(() => toast('Şarkı yüklenemedi.'));
+    } else audio.src = `songs/${id}.mp3`;
+    const onHide = () => { if (window.OLLIE_APP && document.hidden) audio.pause(); };
+    document.addEventListener('visibilitychange', onHide);
     const btn = el.querySelector('#songPlay'), bar = el.querySelector('.song-bar span'), pic = el.querySelector('.song-pic');
     const lis = [...el.querySelectorAll('.song-lines li')];
     let cur = -1, curPic = '';
@@ -304,7 +310,7 @@ const App = (() => {
       const r = e.currentTarget.getBoundingClientRect();
       if (audio.duration) audio.currentTime = from = audio.duration * (e.clientX - r.left) / r.width;
     };
-    return () => { Ollie.loop(''); clearInterval(popTimer); audio.onerror = audio.ontimeupdate = null; audio.pause(); audio.removeAttribute('src'); audio.load(); };
+    return () => { Ollie.loop(''); clearInterval(popTimer); audio.onerror = audio.ontimeupdate = null; audio.pause(); audio.removeAttribute('src'); audio.load(); gone = true; if (blob) URL.revokeObjectURL(blob); document.removeEventListener('visibilitychange', onHide); };
   };
 
   // Oyun sonu: yıldızları kaydet, kutla, yeni çıkartma varsa göster
@@ -478,7 +484,8 @@ const App = (() => {
     if (isHome(location.hash)) history.replaceState({ app: 'base' }, '', location.hash || '#/');
     else if (!(history.state && history.state.app === 'top')) { const h = location.hash; history.replaceState({ app: 'base' }, '', '#/'); history.pushState({ app: 'top' }, '', h); }
     render();
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    if (window.OLLIE_APP) document.addEventListener('visibilitychange', () => { if (document.hidden) Speech.stop(); });
+    else if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       // Yeni sürüm yayınlanınca telefonda eskisi kalmasın: sw.js'i hep ağdan kontrol et,
       // uygulama öne geldikçe güncelleme ara; yeni sürüm devreye girince bir sonraki sayfa geçişinde yenile.
       const hadController = !!navigator.serviceWorker.controller;
